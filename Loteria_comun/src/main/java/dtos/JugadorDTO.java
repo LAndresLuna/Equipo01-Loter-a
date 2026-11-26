@@ -17,7 +17,13 @@ public class JugadorDTO {
     private boolean ganador;
     private DetalleJugadorDTO detalle;
     
-    private JugadorDTO(){}
+    public JugadorDTO(){}
+
+    public JugadorDTO(Long id, String nombre, String imagen) {
+        this.id = id;
+        this.nombre = nombre;
+        this.imagen = imagen;
+    }
 
     public Long getId() { return id; }
     

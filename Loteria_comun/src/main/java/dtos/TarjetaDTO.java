@@ -17,6 +17,12 @@ public class TarjetaDTO {
     private String imagen;
     
     public TarjetaDTO(){}
+
+    public TarjetaDTO(Integer numero, NombreTarjeta nombre, String imagen) {
+        this.numero = numero;
+        this.nombre = nombre;
+        this.imagen = imagen;
+    }
     
     public Integer getNumero(){ return numero; }
     

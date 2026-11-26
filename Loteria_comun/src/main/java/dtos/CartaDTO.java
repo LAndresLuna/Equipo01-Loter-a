@@ -4,6 +4,8 @@
  */
 package dtos;
 
+import java.util.List;
+
 /**
  *
  * @author maria
@@ -12,8 +14,15 @@ public class CartaDTO {
     
     private Integer numeroTablero;
     private String imgTablero;
+    private List<CasillaDTO> casillas;
     
     public CartaDTO(){}
+
+    public CartaDTO(Integer numeroTablero, String imgTablero, List<CasillaDTO> casillas) {
+        this.numeroTablero = numeroTablero;
+        this.imgTablero = imgTablero;
+        this.casillas = casillas;
+    }
 
     public Integer getNumeroTablero() { return numeroTablero; }
 
@@ -22,4 +31,6 @@ public class CartaDTO {
     public String getImgTablero() { return imgTablero; }
 
     public void setImgTablero(String imgTablero) { this.imgTablero = imgTablero; }
+
+    public List<CasillaDTO> getCasillas() { return casillas; }
 }

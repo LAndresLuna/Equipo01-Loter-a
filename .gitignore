@@ -1,3 +1,7 @@
 /DominioMock/target/
 /EjercerTurnoMVC/target/
 /LoteriaNegocio/target/
+.idea/
+
+target/
+**/target/

@@ -14,6 +14,11 @@ public class DetalleJugadorDTO {
     private CartaDTO carta;
     
     public DetalleJugadorDTO(){}
+
+    public DetalleJugadorDTO(Integer puntaje, CartaDTO carta) {
+        this.puntaje = puntaje;
+        this.carta = carta;
+    }
     
     public Integer getPuntaje(){ return puntaje; }
     

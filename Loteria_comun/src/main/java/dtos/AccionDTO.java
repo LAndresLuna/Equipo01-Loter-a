@@ -17,6 +17,12 @@ public class AccionDTO {
     private boolean realizada;
     
     public AccionDTO(){}
+
+    public AccionDTO(NombreAccion nombre, Integer puntaje, boolean realizada) {
+        this.nombre = nombre;
+        this.puntaje = puntaje;
+        this.realizada = realizada;
+    }
     
     public NombreAccion getNombre(){ return nombre; }
     
