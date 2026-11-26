@@ -8,7 +8,7 @@ import com.mycompany.loteria_comun.enums.NombreTarjeta;
  *
  * @author nafbr
  */
-public class Casilla {
+class Casilla {
 
     private final Tarjeta tarjeta;
     private final int fila;

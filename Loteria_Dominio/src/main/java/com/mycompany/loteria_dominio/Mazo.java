@@ -11,7 +11,7 @@ import java.util.Random;
  *
  * @author nafbr
  */
-public class Mazo {
+class Mazo {
 
     private final List<Tarjeta> listaTarjetas;
     private final Random random = new Random();

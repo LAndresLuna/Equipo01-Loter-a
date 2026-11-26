@@ -9,9 +9,11 @@ import java.util.List;
  *
  * @author nafbr
  */
-public class MazoTirado {
+class MazoTirado {
 
     private final List<Tarjeta> listaTarjetas = new ArrayList<>();
+    private Integer cantidadTarjetas;
+    private Tarjeta tarjeta;
 
     public void addTarjetaMazo(Tarjeta tarjeta) {
         listaTarjetas.add(tarjeta);

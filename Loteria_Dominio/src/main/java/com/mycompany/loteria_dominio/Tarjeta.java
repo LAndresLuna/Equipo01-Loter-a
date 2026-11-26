@@ -4,7 +4,8 @@ import com.mycompany.loteria_comun.enums.NombreTarjeta;
 import java.util.Objects;
 
 /** Una tarjeta del mazo (la que "canta" el gritón). Inmutable. */
-public class Tarjeta {
+
+class Tarjeta {
     private final int numero;
     private final NombreTarjeta nombre;
     private final String imagen;

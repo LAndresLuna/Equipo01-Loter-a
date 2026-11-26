@@ -5,7 +5,7 @@ package com.mycompany.loteria_dominio;
  *
  * @author nafbr
  */
-public class DetalleJugador {
+class DetalleJugador {
 
     private int puntaje;
     private final Carta carta;

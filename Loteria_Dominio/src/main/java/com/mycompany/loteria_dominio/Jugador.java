@@ -5,7 +5,7 @@ package com.mycompany.loteria_dominio;
  *
  * @author nafbr
  */
-public class Jugador {
+class Jugador {
 
     private final long id;
     private final String nombre;

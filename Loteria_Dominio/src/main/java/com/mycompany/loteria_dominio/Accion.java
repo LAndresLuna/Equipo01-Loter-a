@@ -7,7 +7,7 @@ import com.mycompany.loteria_comun.enums.NombreAccion;
  *
  * @author nafbr
  */
-public class Accion {
+class Accion {
 
     private final NombreAccion nombre;
     private final int puntaje;

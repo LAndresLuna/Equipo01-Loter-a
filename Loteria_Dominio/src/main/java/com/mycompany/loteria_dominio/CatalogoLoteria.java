@@ -9,10 +9,13 @@ import java.util.List;
 
 /**
  * Fábrica de tarjetas, mazos, tablas y acciones.
+ * 
+ * Esta clase sí existe y sí está bien pero no es parte del caso en equipo, es 
+ * más bien necesaria en casos individuales :)!
  *
  * @author nafbr
  */
-public final class CatalogoLoteria {
+final class CatalogoLoteria {
 
     private CatalogoLoteria() {
     }

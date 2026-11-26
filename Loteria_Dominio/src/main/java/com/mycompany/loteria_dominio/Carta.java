@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @author nafbr
  */
-public class Carta {
+class Carta {
 
     public static final int TAMANO = 4;
 
@@ -81,6 +81,8 @@ public class Carta {
                 return false;
         }
     }
+    
+    public void reclamarAccion(NombreAccion a){}
 
     public boolean[][] getMarcadas() {
         boolean[][] m = new boolean[TAMANO][TAMANO];
