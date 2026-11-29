@@ -109,6 +109,17 @@ public class ModeloTablero implements IModeloTablero {
         observadores.add(observador);
     }
 
+    public void setTarjetaActual(Tarjeta tarjeta) {
+        this.tarjetaActual = tarjeta;
+        this.error = "";
+        notificarSubs();
+    }
+
+    public void setError(String error) {
+        this.error = error != null ? error : "";
+        notificarSubs();
+    }
+
     public void gritarTarjeta() {
         if (indiceMazo >= mazoGriton.size()) {
             indiceMazo = 0;

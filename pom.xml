@@ -6,9 +6,11 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <modules>
-        <module>Loteria_MVC</module>
-        <module>Loteria_Dominio</module>
         <module>Loteria_comun</module>
+        <module>MecanismoComunicacion</module>
+        <module>Loteria_Dominio</module>
+        <module>Loteria_MVC</module>
+        <module>PruebaMecanismo</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

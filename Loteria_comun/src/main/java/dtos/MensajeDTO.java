@@ -2,12 +2,15 @@ package dtos;
 
 import com.mycompany.loteria_comun.enums.NombreAccion;
 import com.mycompany.loteria_comun.enums.TipoMensaje;
+import java.io.Serializable;
 
 /**
  * Mensajes intercambiados entre cliente y servidor.
  * @author Andres
  */
-public class MensajeDTO {
+public class MensajeDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private TipoMensaje tipo;
     private JugadorDTO jugador;

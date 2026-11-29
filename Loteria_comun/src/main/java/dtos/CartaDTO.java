@@ -4,13 +4,16 @@
  */
 package dtos;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
  *
  * @author maria
  */
-public class CartaDTO {
+public class CartaDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     
     private Integer numeroTablero;
     private String imgTablero;

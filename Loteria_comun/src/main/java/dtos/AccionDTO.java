@@ -5,12 +5,15 @@
 package dtos;
 
 import com.mycompany.loteria_comun.enums.NombreAccion;
+import java.io.Serializable;
 
 /**
  *
  * @author maria
  */
-public class AccionDTO {
+public class AccionDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     
     private NombreAccion nombre;
     private Integer puntaje;

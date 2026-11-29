@@ -4,13 +4,16 @@
  */
 package dtos;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
  *
  * @author maria
  */
-public class PartidaDTO {
+public class PartidaDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     
     // pensando si el dto también debería tener la lista de jugadores...? Sí :)
     private List<AccionDTO> acciones;

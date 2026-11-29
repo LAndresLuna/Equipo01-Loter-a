@@ -22,9 +22,7 @@ import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
@@ -49,10 +47,8 @@ public class VistaTablero extends JFrame implements IObserverTablero {
     private static final Color COLOR_TEXTO = new Color(24, 24, 24);
     private static final Color COLOR_CARTA = new Color(248, 244, 228);
 
-    //SOLO conoce al control tablero
+    // SOLO conoce al control tablero y observa al IModeloTablero
     private final ControlTablero control;
-    //Va al modelo, no aqui
-    private final ManejadorSocket manejadorSocket;
     private final PanelTarjetaActual panelTarjeta;
     private final PanelCarta panelCarta;
     private final RepresentacionJugador[] rivales = new RepresentacionJugador[MAX_RIVALES];
@@ -61,13 +57,8 @@ public class VistaTablero extends JFrame implements IObserverTablero {
     private final JLabel lblError;
     private final Map<String, JButton> botonesAccion = new HashMap<>();
 
-    private boolean[][] ultimoTablero = new boolean[4][4];
-    private String ultimoError = "";
-    private final Set<String> puntajesYaEnviados = new HashSet<>();
-
-    public VistaTablero(IModeloTablero modelo, ControlTablero control, ManejadorSocket manejadorSocket) {
+    public VistaTablero(IModeloTablero modelo, ControlTablero control) {
         this.control = control;
-        this.manejadorSocket = manejadorSocket;
 
         setTitle("Lotería — ejercer turno (mock GUI)");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -138,7 +129,6 @@ public class VistaTablero extends JFrame implements IObserverTablero {
         String[] nombresRivales = {"Luna", "Majojo", "Daya"};
         for (int i = 0; i < MAX_RIVALES; i++) {
             rivales[i] = new RepresentacionJugador("remoto-" + (i + 1), nombresRivales[i]);
-            manejadorSocket.registrarRemoto(rivales[i]);
         }
 
         GridBagConstraints restricciones = new GridBagConstraints();
@@ -377,7 +367,7 @@ public class VistaTablero extends JFrame implements IObserverTablero {
         abandonar.setPreferredSize(new Dimension(190, 24));
         abandonar.setMaximumSize(new Dimension(190, 24));
         abandonar.addActionListener(e -> {
-            manejadorSocket.detener();
+            control.abandonarPartida();
             dispose();
         });
         restricciones.gridy = 4;
@@ -408,17 +398,15 @@ public class VistaTablero extends JFrame implements IObserverTablero {
 
     public void iniciar() {
         setVisible(true);
-        manejadorSocket.iniciarGriton();
     }
 
     @Override
     public void update(IModeloTablero modelo) {
-        // El obsverver observando y updateando
+        // El observer solo actualiza la presentación a partir del modelo
         panelTarjeta.mostrarTarjeta(modelo.getTarjetaActual());
         panelTarjeta.mostrarSegundos(modelo.getSegundosRestantes());
         panelCarta.mostrarCartaActualizada();
 
-        boolean[][] marcadas = modelo.getMarcadas();
         int puntos = modelo.consultarPuntaje();
         lblPuntosLateral.setText(puntos + " Puntos");
         lblPuntosSuperior.setText(puntos + " Puntos");
@@ -442,39 +430,13 @@ public class VistaTablero extends JFrame implements IObserverTablero {
             lblError.setFont(new Font("SansSerif", Font.PLAIN, 12));
         }
 
-        // Detectar marcado nuevo, sale
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                if (marcadas[i][j] && !ultimoTablero[i][j]) {
-                    for (Casilla c : modelo.getCasillas()) {
-                        if (c.getFila() == i && c.getColumna() == j) {
-                            manejadorSocket.enviarMarcadoLocal(c, marcadas);
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        ultimoTablero = copy(marcadas);
-
         for (Accion a : modelo.getAcciones()) {
             JButton b = botonesAccion.get(a.getNombre());
             if (b != null && a.isRealizada()) {
                 b.setBackground(new Color(160, 180, 200));
                 b.setForeground(Color.DARK_GRAY);
-                if (puntajesYaEnviados.add(a.getNombre())) {
-                    manejadorSocket.enviarPuntajeLocal(a.getNombre(), puntos);
-                }
             }
         }
-    }
-
-    private static boolean[][] copy(boolean[][] src) {
-        boolean[][] d = new boolean[4][4];
-        for (int i = 0; i < 4; i++) {
-            System.arraycopy(src[i], 0, d[i], 0, 4);
-        }
-        return d;
     }
 
     /** Panel redondeado usado para los huecos de los jugadores remotos. */

@@ -4,11 +4,15 @@
  */
 package dtos;
 
+import java.io.Serializable;
+
 /**
  *
  * @author maria
  */
-public class DetalleJugadorDTO {
+public class DetalleJugadorDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     
     private Integer puntaje;
     private CartaDTO carta;
