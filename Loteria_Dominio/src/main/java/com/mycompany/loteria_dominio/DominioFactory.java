@@ -13,4 +13,8 @@ public class DominioFactory {
     public static IDominio crear(){
         return new FachadaPartida(new Partida());
     }
+
+    public static IDominio crear(Partida partida) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

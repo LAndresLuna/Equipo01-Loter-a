@@ -20,10 +20,9 @@ public class Control implements IObserverDominio{
     private List<IFuenteNotificable> notificables;
     private DominioDTO dominioActual;
 
-    public Control(List<FuenteConocimiento> fuentesConocimiento, List<IFuenteNotificable> notificables, DominioDTO dominioActual) {
+    public Control(List<FuenteConocimiento> fuentesConocimiento, List<IFuenteNotificable> notificables) {
         this.fuentesConocimiento = fuentesConocimiento;
         this.notificables = notificables;
-        this.dominioActual = dominioActual;
     }
     
     @Override

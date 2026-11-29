@@ -28,6 +28,10 @@ public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotifica
         jugador = j;
         serializadora = s;
     }
+
+    public ClienteRemoto(IDominio dominio, IDispatcher dispatcher, ISerializadora serializadora, String hostCliente, int puertoCliente) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
     
     public void setDispatcher(IDispatcher d){
         dispatcher = d;
