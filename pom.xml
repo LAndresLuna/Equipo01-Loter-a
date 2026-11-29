@@ -13,6 +13,7 @@
         <module>PruebaMecanismo</module>
         <module>Loteria_Serializadora</module>
         <module>Loteria_Fuentes</module>
+        <module>Loteria_control</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
