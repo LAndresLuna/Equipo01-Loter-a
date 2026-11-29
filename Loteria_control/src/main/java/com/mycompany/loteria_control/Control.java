@@ -5,6 +5,8 @@
 package com.mycompany.loteria_control;
 
 import com.mycompany.loteria_dominio.IObserverDominio;
+import com.mycompany.loteria_fuentes.FuenteConocimiento;
+import com.mycompany.loteria_fuentes.IFuenteNotificable;
 import dtos.DominioDTO;
 import java.util.List;
 
@@ -16,10 +18,28 @@ public class Control implements IObserverDominio{
     
     private List<FuenteConocimiento> fuentesConocimiento;
     private List<IFuenteNotificable> notificables;
+    private DominioDTO dominioActual;
 
+    public Control(List<FuenteConocimiento> fuentesConocimiento, List<IFuenteNotificable> notificables, DominioDTO dominioActual) {
+        this.fuentesConocimiento = fuentesConocimiento;
+        this.notificables = notificables;
+        this.dominioActual = dominioActual;
+    }
+    
     @Override
     public void alCambiarEstado(DominioDTO dominio) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        for(IFuenteNotificable notificable : notificables){
+            notificable.notificarCambio(dominio);
+        }
+        if(evaluarBlackboard()){
+            for(FuenteConocimiento fuente : fuentesConocimiento){
+                fuente.detener();
+            }
+        }
+    }
+    
+    private boolean evaluarBlackboard(){
+        return !dominioActual.isPartidaTerminada();
     }
     
 }
