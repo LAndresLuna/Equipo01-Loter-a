@@ -9,7 +9,7 @@ import dtos.JugadorDTO;
  * @author equipo
  */
 
-public class FachadaPartida implements IDominio {
+class FachadaPartida implements IDominio {
 
     private Partida partida;
     
@@ -18,18 +18,23 @@ public class FachadaPartida implements IDominio {
     }
     
     @Override
-    public void sacarTarjeta() {
+    public synchronized void sacarTarjeta() {
         partida.sacarTarjeta();
     }
 
     @Override
-    public void marcarCasilla(CasillaDTO casilla, JugadorDTO jugador) {
+    public synchronized void marcarCasilla(CasillaDTO casilla, JugadorDTO jugador) {
         partida.marcarCasilla(casilla.getId(), jugador.getId());
     }
 
     @Override
-    public void reclamarAccion(NombreAccion accion, JugadorDTO jugador) {
+    public synchronized void reclamarAccion(NombreAccion accion, JugadorDTO jugador) {
         partida.reclamarAccion(accion, jugador.getId());
+    }
+    
+    @Override
+    public synchronized void suscribir(IObserverDominio s){
+        partida.suscribir(s);
     }
     
 }

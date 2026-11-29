@@ -45,6 +45,8 @@ public class MensajeDTO implements Serializable {
 
     /**
      * Crea un mensaje para solicitar el registro de un jugador en la partida.
+     * NOTA: Estos métodos están súper bien pero no son del caso base!!! cómo aclaración de por qué
+     * no se ven en los diagramas de la entrega en equipo.
      */
     public static MensajeDTO registrarJugador(JugadorDTO jugador) {
         return registrarJugador(jugador, null, null);
@@ -52,6 +54,8 @@ public class MensajeDTO implements Serializable {
 
     /**
      * Crea un mensaje para solicitar el registro de un jugador indicando su endpoint de retorno.
+     * NOTA: Estos métodos están súper bien pero no son del caso base!!! cómo aclaración de por qué
+     * no se ven en los diagramas de la entrega en equipo x2.
      */
     public static MensajeDTO registrarJugador(JugadorDTO jugador, String ip, Integer puerto) {
         return new MensajeDTO(TipoMensaje.REGISTRAR_JUGADOR, jugador, null, null, null, ip, puerto, null);
@@ -59,20 +63,30 @@ public class MensajeDTO implements Serializable {
 
     /**
      * Crea un mensaje para indicar que un jugador intenta marcar una casilla.
+     * NOTA: aquí no ocupan mandar el jugador en el parámetro porque se supone
+     * que cada cliente remoto le pertenece a 1 jugador, así que está demás
+     * el pasarle información que ya conoce el cliente remoto e incluso podría
+     * pasar que un cliente se haga pasar por otro. 
      */
-    public static MensajeDTO marcarCasilla(JugadorDTO jugador, CasillaDTO casilla) {
-        return new MensajeDTO(TipoMensaje.MARCAR_CASILLA, jugador, casilla, null, null, null, null, null);
+    public static MensajeDTO marcarCasilla(CasillaDTO casilla) {
+        return new MensajeDTO(TipoMensaje.MARCAR_CASILLA, null, casilla, null, null, null, null, null);
     }
 
     /**
      * Crea un mensaje para reclamar una jugada de puntaje.
+     * NOTA: aquí no ocupan mandar el jugador en el parámetro porque se supone
+     * que cada cliente remoto le pertenece a 1 jugador, así que está demás
+     * el pasarle información que ya conoce el cliente remoto e incluso podría
+     * pasar que un cliente se haga pasar por otro x2.
      */
-    public static MensajeDTO reclamarAccion(JugadorDTO jugador, NombreAccion accion) {
-        return new MensajeDTO(TipoMensaje.RECLAMAR_ACCION, jugador, null, accion, null, null, null, null);
+    public static MensajeDTO reclamarAccion(NombreAccion accion) {
+        return new MensajeDTO(TipoMensaje.RECLAMAR_ACCION, null, null, accion, null, null, null, null);
     }
 
     /**
      * Crea un mensaje de confirmación de registro con el estado inicial asignado.
+     * NOTA: Estos métodos están súper bien pero no son del caso base!!! cómo aclaración de por qué
+     * no se ven en los diagramas de la entrega en equipo x3.
      */
     public static MensajeDTO jugadorRegistrado(JugadorDTO jugador, DominioDTO dominio) {
         return new MensajeDTO(TipoMensaje.JUGADOR_REGISTRADO, jugador, null, null, dominio, null, null, null);

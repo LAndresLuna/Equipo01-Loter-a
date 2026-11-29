@@ -58,7 +58,7 @@ class SerializadoraTest {
     void roundTripMarcarCasilla() {
         JugadorDTO jugador = crearJugador(2L, "María", "avatar2.png");
         CasillaDTO casilla = crearCasilla(33L, NombreTarjeta.LA_ARANA, false, 2, 1);
-        MensajeDTO original = MensajeDTO.marcarCasilla(jugador, casilla);
+        MensajeDTO original = MensajeDTO.marcarCasilla(casilla);
 
         MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
 
@@ -77,7 +77,7 @@ class SerializadoraTest {
     @Test
     void roundTripReclamarAccion() {
         JugadorDTO jugador = crearJugador(3L, "Peña", "avatar3.png");
-        MensajeDTO original = MensajeDTO.reclamarAccion(jugador, NombreAccion.CUATRO_ESQUINAS);
+        MensajeDTO original = MensajeDTO.reclamarAccion(NombreAccion.CUATRO_ESQUINAS);
 
         MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
 

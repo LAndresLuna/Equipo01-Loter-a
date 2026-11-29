@@ -14,4 +14,6 @@ public interface IDominio {
     public void marcarCasilla(CasillaDTO casilla, JugadorDTO jugador);
     
     public void reclamarAccion(NombreAccion accion, JugadorDTO jugador);
+    
+    public void suscribir(IObserverDominio s);
 }

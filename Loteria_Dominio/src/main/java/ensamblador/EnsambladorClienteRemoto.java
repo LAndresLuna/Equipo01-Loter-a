@@ -1,6 +1,5 @@
 package ensamblador;
 
-import com.mycompany.loteria_dominio.ClienteRemoto;
 import com.mycompany.loteria_dominio.Control;
 import com.mycompany.loteria_dominio.DominioFactory;
 import com.mycompany.loteria_dominio.IDominio;

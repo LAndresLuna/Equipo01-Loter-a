@@ -12,10 +12,6 @@ import cola.IObserverCola;
  */
 public interface IReceptorExterno extends IObserverCola{
     
-    public void iniciar();
-    
-    public void detener();
-    
     @Override
     public void update(byte[] mensaje); 
 }

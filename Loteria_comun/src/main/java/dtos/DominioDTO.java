@@ -1,6 +1,7 @@
 package dtos;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * Instantánea del estado compartido del Blackboard (Dominio) enviada a las vistas.
@@ -10,7 +11,7 @@ import java.io.Serializable;
 public class DominioDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
+    private JugadorDTO ganador;
     private PartidaDTO partida;
     private TarjetaDTO tarjetaActual;
     private String mensajeError;

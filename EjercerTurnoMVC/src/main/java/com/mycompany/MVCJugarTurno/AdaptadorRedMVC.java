@@ -64,9 +64,9 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
         dto.setFila(casilla.getFila());
         dto.setColumna(casilla.getColumna());
 
-        MensajeDTO mensaje = MensajeDTO.marcarCasilla(jugadorLocal, dto);
+        MensajeDTO mensaje = MensajeDTO.marcarCasilla(dto);
         byte[] bytes = serializadora.serializar(mensaje);
-        dispatcher.enviar(bytes, hostServidor, puertoServidor);
+        dispatcher.enviar(bytes);
     }
 
     @Override
@@ -79,9 +79,9 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
             return;
         }
 
-        MensajeDTO mensaje = MensajeDTO.reclamarAccion(jugadorLocal, accionEnum);
+        MensajeDTO mensaje = MensajeDTO.reclamarAccion(accionEnum);
         byte[] bytes = serializadora.serializar(mensaje);
-        dispatcher.enviar(bytes, hostServidor, puertoServidor);
+        dispatcher.enviar(bytes);
     }
 
     @Override
@@ -91,7 +91,7 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
         }
         MensajeDTO mensaje = MensajeDTO.registrarJugador(jugadorLocal, ipRetorno, puertoRetorno);
         byte[] bytes = serializadora.serializar(mensaje);
-        dispatcher.enviar(bytes, hostServidor, puertoServidor);
+        dispatcher.enviar(bytes);
     }
 
     @Override
@@ -103,9 +103,9 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
 
     @Override
     public void update(byte[] mensaje) {
-        DominioDTO dominio = serializadora.deserializarDominio(mensaje);
-        if (dominio != null) {
-            procesarEstado(dominio);
+        MensajeDTO m = serializadora.deserializar(mensaje);
+        if (m.getDominio() != null) {
+            procesarEstado(m.getDominio());
             return;
         }
 
@@ -146,12 +146,4 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
         };
     }
 
-    @Override
-    public void iniciar() {
-    }
-
-    @Override
-    public void detener() {
-        desconectar();
-    }
 }
