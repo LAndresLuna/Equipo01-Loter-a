@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Entidad Blackboard de la partida.
  */
-public class Partida {
+class Partida {
     
     private final List<Jugador> jugadores = new ArrayList<>();
     private final List<Accion> acciones = new ArrayList<>();
@@ -19,6 +19,7 @@ public class Partida {
     private final MazoTirado tirado;
     private boolean terminada;
     private String ultimoError = "";
+    private Long idJugadorError;
     
     public Partida() {
         this.mazo = new Mazo(CatalogoLoteria.todas());
@@ -42,6 +43,31 @@ public class Partida {
             actualizarDominioDTO();
             notificar();
         }
+    }
+
+    public void registrarJugador(dtos.JugadorDTO dto) {
+        if (dto == null) {
+            return;
+        }
+        long id = dto.getId() != null ? dto.getId() : (long) (jugadores.size() + 1);
+        Jugador existente = getJugador(id);
+        if (existente != null) {
+            existente.setActivo(true);
+            actualizarDominioDTO();
+            notificar();
+            return;
+        }
+        String nombre = dto.getNombre() != null && !dto.getNombre().isBlank()
+                ? dto.getNombre()
+                : "Jugador " + id;
+        String imagen = dto.getImagen() != null ? dto.getImagen() : "avatar_" + id;
+        Carta carta = new Carta(jugadores.size() + 1, CatalogoLoteria.tablaAleatoria());
+        Jugador nuevo = new Jugador(id, nombre, imagen, carta);
+        jugadores.add(nuevo);
+        ultimoError = "";
+        idJugadorError = null;
+        actualizarDominioDTO();
+        notificar();
     }
 
     public List<Jugador> getJugadores() {
@@ -79,6 +105,7 @@ public class Partida {
         mazo.removeTarjeta(t);
         tirado.addTarjetaMazo(t);
         ultimoError = "";
+        idJugadorError = null;
         actualizarDominioDTO();
         notificar();
     }
@@ -110,17 +137,27 @@ public class Partida {
         if (accionReclamada != null && !accionReclamada.isRealized()) {
             Jugador j = getJugador(idJugador);
             if (j != null && j.reclamarAccion(accionReclamada)) {
-                ultimoError = "";
+                String nombreJugada = switch (accionReclamada.getNombre()) {
+                    case LINEA -> "Chorro";
+                    case CUATRO_ESQUINAS -> "Cuatro Esquinas";
+                    case CENTRO -> "Centro";
+                    case LLENA -> "Llena";
+                };
+                ultimoError = j.getNombre() + " reclamó " + nombreJugada
+                        + " (+" + accionReclamada.getPuntaje() + " pts)";
+                idJugadorError = null;
                 if (accionReclamada.getNombre() == NombreAccion.LLENA) {
-                    terminarPartida();
                     ganador = j;
                     j.setGanador();
+                    terminarPartida();
                 }
             } else {
-                ultimoError = "PuntajeNoValido: no cumple el patrón";
+                ultimoError = "No cumples con el patrón requerido para esa jugada.";
+                idJugadorError = idJugador;
             }
         } else {
-            ultimoError = "PuntajeNoValido: acción ya reclamada o desconocida";
+            ultimoError = "Esa jugada ya fue reclamada o no está disponible.";
+            idJugadorError = idJugador;
         }
         actualizarDominioDTO();
         notificar();
@@ -133,11 +170,14 @@ public class Partida {
             boolean exito = j.marcarCasilla(idCasilla, t);
             if (exito) {
                 ultimoError = "";
+                idJugadorError = null;
             } else {
-                ultimoError = "CasillaEquivocada: no coincide con la tarjeta cantada";
+                ultimoError = "La casilla seleccionada no coincide con la tarjeta cantada.";
+                idJugadorError = idJugador;
             }
         } else {
-            ultimoError = "Error al marcar casilla: jugador o tarjeta inválidos";
+            ultimoError = "Aún no hay una tarjeta cantada válida para marcar.";
+            idJugadorError = idJugador;
         }
         actualizarDominioDTO();
         notificar();
@@ -151,5 +191,8 @@ public class Partida {
 
     private void actualizarDominioDTO() {
         this.dominio = MapperDominio.aDominioDTO(this, tirado.getUltimaTarjeta(), ultimoError, terminada);
+        if (this.dominio != null) {
+            this.dominio.setIdJugadorError(idJugadorError);
+        }
     }
 }

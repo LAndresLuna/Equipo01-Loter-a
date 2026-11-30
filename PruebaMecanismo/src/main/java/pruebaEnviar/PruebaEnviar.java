@@ -17,7 +17,7 @@ public class PruebaEnviar {
     public static void main(String[] args) throws InterruptedException {
         IDispatcher dispatcher = DispatcherFactory.crear("localhost", 5000);
         for(int i = 1; i <= 3; i++){
-            dispatcher.enviar(("mensaje " + i).getBytes(StandardCharsets.UTF_8), "localhost", 5000);
+            dispatcher.enviar(("mensaje " + i).getBytes(StandardCharsets.UTF_8));
         }
         Thread.sleep(1000);
     }

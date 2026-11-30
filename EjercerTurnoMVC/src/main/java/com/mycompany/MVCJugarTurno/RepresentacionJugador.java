@@ -93,6 +93,24 @@ public class RepresentacionJugador extends JPanel{
         repaint();
     }
 
+    public void setPuntaje(int puntos) {
+        lblPuntos.setText(puntos + " Puntos");
+    }
+
+    public void actualizarMarcadas(boolean[][] nuevasMarcadas) {
+        if (nuevasMarcadas == null) {
+            return;
+        }
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                marcadas[i][j] = nuevasMarcadas[i][j];
+                celdas[i][j].setBackground(marcadas[i][j] ? new Color(70, 130, 200) : Color.WHITE);
+            }
+        }
+        revalidate();
+        repaint();
+    }
+
     public void setPlaceholderRemoto(boolean vacio) {
         setVisible(!vacio);
     }

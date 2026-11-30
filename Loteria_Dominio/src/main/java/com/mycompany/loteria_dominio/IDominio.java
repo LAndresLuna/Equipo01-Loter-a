@@ -9,6 +9,8 @@ import dtos.JugadorDTO;
 /** Lo que las fuentes de conocimiento ven del blackboard. */
 public interface IDominio {
     
+    public void registrarJugador(JugadorDTO jugador);
+
     public void sacarTarjeta();
     
     public void marcarCasilla(CasillaDTO casilla, JugadorDTO jugador);

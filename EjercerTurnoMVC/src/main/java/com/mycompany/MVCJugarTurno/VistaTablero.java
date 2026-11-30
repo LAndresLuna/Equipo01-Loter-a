@@ -6,6 +6,8 @@ package com.mycompany.MVCJugarTurno;
 
 import dominio.Accion;
 import dominio.Casilla;
+import dtos.CasillaDTO;
+import dtos.JugadorDTO;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -49,18 +51,22 @@ public class VistaTablero extends JFrame implements IObserverTablero {
 
     // SOLO conoce al control tablero y observa al IModeloTablero
     private final ControlTablero control;
+    private final IModeloTablero modelo;
+    private javax.swing.Timer timerVisual;
     private final PanelTarjetaActual panelTarjeta;
     private final PanelCarta panelCarta;
-    private final RepresentacionJugador[] rivales = new RepresentacionJugador[MAX_RIVALES];
+    private final Map<String, RepresentacionJugador> rivalesMap = new HashMap<>();
+    private JPanel panelRivales;
     private final JLabel lblPuntosLateral;
-    private final JLabel lblPuntosSuperior;
     private final JLabel lblError;
     private final Map<String, JButton> botonesAccion = new HashMap<>();
+    private JPanel panelBotonesAccion;
 
     public VistaTablero(IModeloTablero modelo, ControlTablero control) {
+        this.modelo = modelo;
         this.control = control;
 
-        setTitle("Lotería — ejercer turno (mock GUI)");
+        setTitle("Lotería — " + modelo.getNombreJugadorLocal());
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(820, 520));
         setPreferredSize(new Dimension(880, 560));
@@ -81,10 +87,6 @@ public class VistaTablero extends JFrame implements IObserverTablero {
         lblPuntosLateral = new JLabel("0 Puntos", SwingConstants.CENTER);
         lblPuntosLateral.setFont(new Font("SansSerif", Font.PLAIN, 21));
         lblPuntosLateral.setForeground(COLOR_TEXTO);
-
-        lblPuntosSuperior = new JLabel("0 Puntos", SwingConstants.CENTER);
-        lblPuntosSuperior.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        lblPuntosSuperior.setForeground(COLOR_TEXTO);
 
         lblError = new JLabel(" ", SwingConstants.CENTER);
         lblError.setForeground(new Color(140, 20, 20));
@@ -116,116 +118,69 @@ public class VistaTablero extends JFrame implements IObserverTablero {
     }
 
     /**
-     * Encabezado del tablero. Los dos recuadros laterales representan los
-     * lugares de los rivales; las instancias de los tres rivales se mantienen
-     * registradas en el socket aunque una de ellas no sea visible en el mock.
+     * Encabezado del tablero: muestra exclusivamente a los rivales en rectángulos naranjas.
      */
     private JPanel crearPanelSuperior(IModeloTablero modelo) {
-        JPanel top = new JPanel(new GridBagLayout());
+        JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
         top.setBorder(BorderFactory.createEmptyBorder(8, 30, 8, 30));
+        top.setPreferredSize(new Dimension(820, 120));
 
-        //Hardcodeado x ahorita
-        String[] nombresRivales = {"Luna", "Majojo", "Daya"};
-        for (int i = 0; i < MAX_RIVALES; i++) {
-            rivales[i] = new RepresentacionJugador("remoto-" + (i + 1), nombresRivales[i]);
-        }
+        panelRivales = new JPanel(new FlowLayout(FlowLayout.CENTER, 24, 4));
+        panelRivales.setOpaque(false);
+        top.add(panelRivales, BorderLayout.CENTER);
 
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.gridy = 0;
-        restricciones.insets = new Insets(6, 0, 0, 24);
-        restricciones.anchor = GridBagConstraints.CENTER;
-        top.add(wrapPlaceholder(rivales[0]), restricciones);
-
-        restricciones.gridx = 1;
-        restricciones.insets = new Insets(0, 8, 0, 8);
-        top.add(crearPanelJugadorLocal(modelo.getNombreJugadorLocal()), restricciones);
-
-        restricciones.gridx = 2;
-        restricciones.insets = new Insets(6, 24, 0, 0);
-        top.add(wrapPlaceholder(rivales[MAX_RIVALES - 1]), restricciones);
-
+        actualizarRivalesDinamicos(modelo.getRivales());
         return top;
     }
 
-    private JPanel wrapPlaceholder(RepresentacionJugador r) {
+    private JPanel wrapRivalPanel(RepresentacionJugador r) {
         JPanel wrap = new RoundedPanel(COLOR_RIVAL, 12);
-        wrap.setPreferredSize(new Dimension(176, 88));
-        wrap.setMinimumSize(new Dimension(130, 74));
-        wrap.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-
-        // Se conserva la instancia para el socket, pero el hueco se muestra
-        // vacío como en el storyboard. Si se activa más adelante, reaparece.
-        r.setVisible(false);
+        wrap.setPreferredSize(new Dimension(176, 104));
+        wrap.setMinimumSize(new Dimension(140, 96));
+        wrap.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
+        r.setVisible(true);
         wrap.add(r, BorderLayout.CENTER);
         return wrap;
     }
 
-    private JPanel crearPanelJugadorLocal(String nombre) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setOpaque(false);
-        panel.setPreferredSize(new Dimension(190, 108));
-        panel.setMinimumSize(new Dimension(190, 108));
-        panel.setMaximumSize(new Dimension(190, 108));
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
+    private void actualizarRivalesDinamicos(java.util.List<JugadorDTO> rivalesActuales) {
+        if (panelRivales == null) {
+            return;
+        }
+        panelRivales.removeAll();
 
-        GridBagConstraints restricciones = new GridBagConstraints();
-        restricciones.gridx = 0;
-        restricciones.gridy = 0;
-        restricciones.anchor = GridBagConstraints.CENTER;
-        panel.add(lblPuntosSuperior, restricciones);
+        if (rivalesActuales != null) {
+            for (JugadorDTO dto : rivalesActuales) {
+                String clave = dto.getId() != null ? String.valueOf(dto.getId()) : dto.getNombre();
+                RepresentacionJugador rep = rivalesMap.computeIfAbsent(
+                        clave,
+                        k -> new RepresentacionJugador(k, dto.getNombre() != null ? dto.getNombre() : "Jugador")
+                );
 
-        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        fila.setOpaque(false);
-        fila.setPreferredSize(new Dimension(190, 58));
-        fila.setMinimumSize(new Dimension(190, 58));
-        fila.setMaximumSize(new Dimension(190, 58));
-        fila.setBorder(BorderFactory.createEmptyBorder(0, 18, 0, 0));
+                if (dto.getDetalle() != null) {
+                    rep.setPuntaje(dto.getDetalle().getPuntaje());
+                    if (dto.getDetalle().getCarta() != null && dto.getDetalle().getCarta().getCasillas() != null) {
+                        boolean[][] m = new boolean[4][4];
+                        for (CasillaDTO c : dto.getDetalle().getCarta().getCasillas()) {
+                            if (c.getFila() >= 0 && c.getFila() < 4 && c.getColumna() >= 0 && c.getColumna() < 4) {
+                                m[c.getFila()][c.getColumna()] = c.isMarcada();
+                            }
+                        }
+                        rep.actualizarMarcadas(m);
+                    }
+                }
 
-        AvatarPlaceholder avatar = new AvatarPlaceholder(nombre);
-        avatar.setMaximumSize(new Dimension(52, 52));
-        fila.add(avatar);
-        fila.add(Box.createHorizontalStrut(22));
-        JPanel miniGrid = crearMiniTablero();
-        miniGrid.setMaximumSize(new Dimension(50, 50));
-        fila.add(miniGrid);
-
-        restricciones.gridy = 1;
-        restricciones.weightx = 1;
-        restricciones.fill = GridBagConstraints.HORIZONTAL;
-        restricciones.anchor = GridBagConstraints.WEST;
-        panel.add(fila, restricciones);
-
-        JLabel lblNombre = new JLabel(
-                nombre == null || nombre.isBlank() ? "Jugador" : nombre,
-                SwingConstants.LEFT
-        );
-        lblNombre.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        lblNombre.setForeground(COLOR_TEXTO);
-        lblNombre.setBorder(BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        restricciones.gridy = 2;
-        restricciones.anchor = GridBagConstraints.WEST;
-        restricciones.insets = new Insets(0, 0, 0, 0);
-        panel.add(lblNombre, restricciones);
-
-        return panel;
-    }
-
-    private JPanel crearMiniTablero() {
-        JPanel miniGrid = new JPanel(new GridLayout(4, 4, 1, 1));
-        miniGrid.setPreferredSize(new Dimension(50, 50));
-        miniGrid.setMinimumSize(new Dimension(50, 50));
-        miniGrid.setBackground(new Color(105, 105, 105));
-        miniGrid.setBorder(BorderFactory.createEmptyBorder(1, 1, 1, 1));
-
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                JPanel celda = new JPanel();
-                celda.setBackground(Color.WHITE);
-                miniGrid.add(celda);
+                panelRivales.add(wrapRivalPanel(rep));
             }
         }
-        return miniGrid;
+
+        panelRivales.revalidate();
+        panelRivales.repaint();
+        if (panelRivales.getParent() != null) {
+            panelRivales.getParent().revalidate();
+            panelRivales.getParent().repaint();
+        }
     }
 
     private void ajustarTituloPanelCarta() {
@@ -303,56 +258,22 @@ public class VistaTablero extends JFrame implements IObserverTablero {
         panel.setPreferredSize(new Dimension(230, 340));
         panel.setMinimumSize(new Dimension(230, 340));
         panel.setMaximumSize(new Dimension(230, 340));
-        panel.setBorder(BorderFactory.createEmptyBorder(80, 8, 8, 8));
+        panel.setBorder(BorderFactory.createEmptyBorder(60, 8, 8, 8));
 
-        String[] nombres = {"Llena", "Centro", "Chorro", "Cuatro Esquinas"};
-        for (String n : nombres) {
-            JButton b = new RoundedButton(n);
-            boolean botonCorto = n.equals("Centro") || n.equals("Chorro");
-            int ancho = botonCorto ? 100 : 150;
-            b.setFont(new Font("SansSerif", Font.BOLD, 16));
-            b.setForeground(Color.WHITE);
-            b.setBackground(COLOR_BOTON);
-            b.setFocusPainted(false);
-            b.setBorderPainted(false);
-            b.setContentAreaFilled(false);
-            b.setHorizontalAlignment(SwingConstants.CENTER);
-            b.setPreferredSize(new Dimension(ancho, 30));
-            b.setMinimumSize(new Dimension(ancho, 30));
-            b.setMaximumSize(new Dimension(ancho, 30));
-            b.addActionListener(e -> onReclamar(n));
-            botonesAccion.put(n, b);
-        }
+        panelBotonesAccion = new JPanel(new GridLayout(0, 1, 0, 10));
+        panelBotonesAccion.setOpaque(false);
+        actualizarBotonesAccion(modelo.getAcciones());
 
         GridBagConstraints restricciones = new GridBagConstraints();
         restricciones.gridx = 0;
         restricciones.gridy = 0;
-        restricciones.gridwidth = 2;
-        restricciones.weightx = 0;
-        restricciones.fill = GridBagConstraints.NONE;
         restricciones.anchor = GridBagConstraints.NORTH;
-        restricciones.insets = new Insets(0, 0, 13, 0);
-        panel.add(botonesAccion.get("Llena"), restricciones);
-
-        restricciones.gridy = 1;
-        restricciones.gridwidth = 1;
-        restricciones.insets = new Insets(0, 0, 11, 6);
-        panel.add(botonesAccion.get("Centro"), restricciones);
-
-        restricciones.gridx = 1;
-        restricciones.insets = new Insets(0, 6, 11, 0);
-        panel.add(botonesAccion.get("Chorro"), restricciones);
-
-        restricciones.gridx = 0;
-        restricciones.gridy = 2;
-        restricciones.gridwidth = 2;
-        restricciones.insets = new Insets(0, 0, 0, 0);
-        panel.add(botonesAccion.get("Cuatro Esquinas"), restricciones);
+        panel.add(panelBotonesAccion, restricciones);
 
         lblPuntosLateral.setAlignmentX(CENTER_ALIGNMENT);
         lblPuntosLateral.setPreferredSize(new Dimension(190, 30));
-        restricciones.gridy = 3;
-        restricciones.insets = new Insets(40, 0, 0, 0);
+        restricciones.gridy = 1;
+        restricciones.insets = new Insets(30, 0, 0, 0);
         panel.add(lblPuntosLateral, restricciones);
 
         JButton abandonar = new JButton("Abandonar partida");
@@ -367,37 +288,74 @@ public class VistaTablero extends JFrame implements IObserverTablero {
         abandonar.setPreferredSize(new Dimension(190, 24));
         abandonar.setMaximumSize(new Dimension(190, 24));
         abandonar.addActionListener(e -> {
+            if (timerVisual != null) {
+                timerVisual.stop();
+            }
             control.abandonarPartida();
             dispose();
         });
-        restricciones.gridy = 4;
-        restricciones.insets = new Insets(41, 0, 0, 0);
+        restricciones.gridy = 2;
+        restricciones.insets = new Insets(30, 0, 0, 0);
         panel.add(abandonar, restricciones);
 
         return panel;
+    }
+
+    private void actualizarBotonesAccion(java.util.List<Accion> acciones) {
+        if (panelBotonesAccion == null || acciones == null) {
+            return;
+        }
+        if (botonesAccion.size() != acciones.size()) {
+            panelBotonesAccion.removeAll();
+            botonesAccion.clear();
+            for (Accion a : acciones) {
+                JButton b = new RoundedButton(a.getNombre());
+                b.setFont(new Font("SansSerif", Font.BOLD, 16));
+                b.setForeground(Color.WHITE);
+                b.setBackground(COLOR_BOTON);
+                b.setFocusPainted(false);
+                b.setBorderPainted(false);
+                b.setContentAreaFilled(false);
+                b.setHorizontalAlignment(SwingConstants.CENTER);
+                b.setPreferredSize(new Dimension(160, 30));
+                b.setMinimumSize(new Dimension(160, 30));
+                b.setMaximumSize(new Dimension(160, 30));
+                b.addActionListener(e -> onReclamar(a));
+                botonesAccion.put(a.getNombre(), b);
+                panelBotonesAccion.add(b);
+            }
+            panelBotonesAccion.revalidate();
+            panelBotonesAccion.repaint();
+        }
+        for (Accion a : acciones) {
+            JButton b = botonesAccion.get(a.getNombre());
+            if (b != null && a.isRealizada()) {
+                b.setBackground(new Color(160, 180, 200));
+                b.setForeground(Color.DARK_GRAY);
+            }
+        }
     }
 
     private void onMarcarCasilla(Casilla casilla) {
         control.marcarCasilla(casilla);
     }
 
-    private void onReclamar(String nombreAccion) {
-        // El modelo resuelve la Accion real de la partida por nombre.
-        control.reclamarPuntaje(new Accion(nombreAccion, puntosDe(nombreAccion), false));
-    }
-
-    private static int puntosDe(String nombre) {
-        return switch (nombre) {
-            case "Llena" -> 1000;
-            case "Centro" -> 300;
-            case "Chorro" -> 400;
-            case "Cuatro Esquinas" -> 500;
-            default -> 0;
-        };
+    private void onReclamar(Accion accion) {
+        control.reclamarPuntaje(accion);
     }
 
     public void iniciar() {
         setVisible(true);
+        if (timerVisual == null) {
+            timerVisual = new javax.swing.Timer(1000, e -> {
+                if (!modelo.isPartidaTerminada()
+                        && modelo.getTarjetaActual() != null
+                        && modelo.getSegundosRestantes() > 0) {
+                    control.tickTemporizador(modelo.getSegundosRestantes() - 1);
+                }
+            });
+        }
+        timerVisual.start();
     }
 
     @Override
@@ -406,14 +364,20 @@ public class VistaTablero extends JFrame implements IObserverTablero {
         panelTarjeta.mostrarTarjeta(modelo.getTarjetaActual());
         panelTarjeta.mostrarSegundos(modelo.getSegundosRestantes());
         panelCarta.mostrarCartaActualizada();
+        actualizarRivalesDinamicos(modelo.getRivales());
 
         int puntos = modelo.consultarPuntaje();
         lblPuntosLateral.setText(puntos + " Puntos");
-        lblPuntosSuperior.setText(puntos + " Puntos");
 
-        String err = modelo.getError();
-        if (err != null && !err.isBlank()) {
-            lblError.setText(err);
+        String msg = modelo.getError();
+        if (modelo.isPartidaTerminada()) {
+            String ganador = modelo.getNombreGanador();
+            msg = (ganador != null && !ganador.isBlank())
+                    ? "¡Partida terminada! Ganador: " + ganador
+                    : "¡Partida terminada!";
+        }
+        if (msg != null && !msg.isBlank()) {
+            lblError.setText(msg);
             lblError.setForeground(new Color(160, 20, 20));
             lblError.setFont(new Font("SansSerif", Font.BOLD, 16));
             lblError.setOpaque(true);
@@ -430,13 +394,7 @@ public class VistaTablero extends JFrame implements IObserverTablero {
             lblError.setFont(new Font("SansSerif", Font.PLAIN, 12));
         }
 
-        for (Accion a : modelo.getAcciones()) {
-            JButton b = botonesAccion.get(a.getNombre());
-            if (b != null && a.isRealizada()) {
-                b.setBackground(new Color(160, 180, 200));
-                b.setForeground(Color.DARK_GRAY);
-            }
-        }
+        actualizarBotonesAccion(modelo.getAcciones());
     }
 
     /** Panel redondeado usado para los huecos de los jugadores remotos. */

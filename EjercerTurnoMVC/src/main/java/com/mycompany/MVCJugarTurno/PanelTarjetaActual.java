@@ -49,7 +49,7 @@ public class PanelTarjetaActual extends JPanel{
         marco.add(lblNumero, BorderLayout.NORTH);
         marco.add(lblCarta, BorderLayout.CENTER);
 
-        lblTimer = new JLabel("00:05", SwingConstants.CENTER);
+        lblTimer = new JLabel("00:10", SwingConstants.CENTER);
         lblTimer.setFont(new Font("Monospaced", Font.BOLD, 20));
         lblTimer.setForeground(new Color(40, 40, 40));
 

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -56,14 +57,13 @@ class SerializadoraTest {
 
     @Test
     void roundTripMarcarCasilla() {
-        JugadorDTO jugador = crearJugador(2L, "María", "avatar2.png");
         CasillaDTO casilla = crearCasilla(33L, NombreTarjeta.LA_ARANA, false, 2, 1);
         MensajeDTO original = MensajeDTO.marcarCasilla(casilla);
 
         MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
 
         assertEquals(TipoMensaje.MARCAR_CASILLA, resultado.getTipo());
-        assertEquals(2L, resultado.getJugador().getId());
+        assertNull(resultado.getJugador());
         assertNotNull(resultado.getCasilla());
         assertEquals(33L, resultado.getCasilla().getId());
         assertEquals(33, resultado.getCasilla().getNumero());
@@ -76,13 +76,12 @@ class SerializadoraTest {
 
     @Test
     void roundTripReclamarAccion() {
-        JugadorDTO jugador = crearJugador(3L, "Peña", "avatar3.png");
         MensajeDTO original = MensajeDTO.reclamarAccion(NombreAccion.CUATRO_ESQUINAS);
 
         MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
 
         assertEquals(TipoMensaje.RECLAMAR_ACCION, resultado.getTipo());
-        assertEquals(3L, resultado.getJugador().getId());
+        assertNull(resultado.getJugador());
         assertEquals(NombreAccion.CUATRO_ESQUINAS, resultado.getAccion());
     }
 

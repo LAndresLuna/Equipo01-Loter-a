@@ -15,6 +15,7 @@ public class DominioDTO implements Serializable {
     private PartidaDTO partida;
     private TarjetaDTO tarjetaActual;
     private String mensajeError;
+    private Long idJugadorError;
     private boolean partidaTerminada;
 
     public DominioDTO() {
@@ -49,6 +50,14 @@ public class DominioDTO implements Serializable {
 
     public void setMensajeError(String mensajeError) {
         this.mensajeError = mensajeError;
+    }
+
+    public Long getIdJugadorError() {
+        return idJugadorError;
+    }
+
+    public void setIdJugadorError(Long idJugadorError) {
+        this.idJugadorError = idJugadorError;
     }
 
     public boolean isPartidaTerminada() {

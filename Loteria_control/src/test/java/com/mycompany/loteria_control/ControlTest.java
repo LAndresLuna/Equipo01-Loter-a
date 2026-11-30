@@ -95,8 +95,8 @@ public class ControlTest {
     public void noDetieneFuentesSiPartidaSigue(){
         control.alCambiarEstado(crearDominio(false));
         
-        assertEquals(1, f1.vecesDetenida);
-        assertEquals(1, f2.vecesDetenida);
+        assertEquals(0, f1.vecesDetenida);
+        assertEquals(0, f2.vecesDetenida);
     }
     
     /**

@@ -42,6 +42,9 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
             String hostServidor,
             int puertoServidor) {
         this.modelo = modelo;
+        if (this.modelo != null && jugadorLocal != null && jugadorLocal.getId() != null) {
+            this.modelo.setIdJugadorLocal(jugadorLocal.getId());
+        }
         this.dispatcher = dispatcher;
         this.serializadora = serializadora != null ? serializadora : SerializadoraFactory.crear();
         this.jugadorLocal = jugadorLocal;
@@ -116,24 +119,10 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
     }
 
     private void procesarEstado(DominioDTO dominio) {
-        if (modelo == null) {
+        if (modelo == null || dominio == null) {
             return;
         }
-
-        if (dominio.getTarjetaActual() != null) {
-            dominio.Tarjeta t = new dominio.Tarjeta(
-                    dominio.getTarjetaActual().getNumero(),
-                    dominio.getTarjetaActual().getNombre() != null
-                            ? dominio.getTarjetaActual().getNombre().getEtiqueta()
-                            : "",
-                    dominio.getTarjetaActual().getImagen()
-            );
-            javax.swing.SwingUtilities.invokeLater(() -> modelo.setTarjetaActual(t));
-        }
-
-        if (dominio.getMensajeError() != null && !dominio.getMensajeError().isBlank()) {
-            javax.swing.SwingUtilities.invokeLater(() -> modelo.setError(dominio.getMensajeError()));
-        }
+        javax.swing.SwingUtilities.invokeLater(() -> modelo.sincronizarDesdeBlackboard(dominio));
     }
 
     private NombreAccion mapearAccion(String nombre) {

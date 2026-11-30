@@ -29,7 +29,7 @@ public class Prueba implements IReceptorExterno {
     }
     
     public void enviar(String texto){
-        dispatcher.enviar(Serializador.serializar(texto), destino, puertoDestino);
+        dispatcher.enviar(Serializador.serializar(texto));
     }
     
     @Override
@@ -48,13 +48,11 @@ public class Prueba implements IReceptorExterno {
 
     // aquí no hacen nada y de hecho quería sacar estos métodos del diagrama xq pues solo se inicializa y se detiene
     // pero estaba tratando de respetar las decisiones de mi yo del pasado.
-    @Override
     public void iniciar() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
-    @Override
     public void detener() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 }

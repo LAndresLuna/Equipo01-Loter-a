@@ -27,6 +27,7 @@ public class Control implements IObserverDominio{
     
     @Override
     public void alCambiarEstado(DominioDTO dominio) {
+        this.dominioActual = dominio;
         for(IFuenteNotificable notificable : notificables){
             notificable.notificarCambio(dominio);
         }
@@ -38,7 +39,7 @@ public class Control implements IObserverDominio{
     }
     
     private boolean evaluarBlackboard(){
-        return !dominioActual.isPartidaTerminada();
+        return dominioActual != null && dominioActual.isPartidaTerminada();
     }
     
 }

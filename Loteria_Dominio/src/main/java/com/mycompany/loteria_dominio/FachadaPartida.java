@@ -18,6 +18,11 @@ class FachadaPartida implements IDominio {
     }
     
     @Override
+    public synchronized void registrarJugador(JugadorDTO jugador) {
+        partida.registrarJugador(jugador);
+    }
+
+    @Override
     public synchronized void sacarTarjeta() {
         partida.sacarTarjeta();
     }

@@ -17,10 +17,13 @@ import javax.swing.SwingConstants;
 
 /**
  * La celda de la CARTA
+ *
  * @author nafbr
  */
-public class PanelCasilla extends JPanel{
+public class PanelCasilla extends JPanel {
+
     private final Casilla casilla;
+    private final JLabel lblNumero;
     private final JLabel lblNombre;
     private final JLabel lblFicha;
     private Consumer<Casilla> onClick;
@@ -32,9 +35,9 @@ public class PanelCasilla extends JPanel{
         setBackground(new Color(245, 235, 210));
         setBorder(BorderFactory.createLineBorder(new Color(120, 80, 40), 2));
 
-        JLabel num = new JLabel(String.valueOf(casilla.getNumero()), SwingConstants.CENTER);
-        num.setFont(new Font("SansSerif", Font.BOLD, 10));
-        num.setForeground(new Color(100, 60, 30));
+        lblNumero = new JLabel(String.valueOf(casilla.getNumero()), SwingConstants.CENTER);
+        lblNumero.setFont(new Font("SansSerif", Font.BOLD, 10));
+        lblNumero.setForeground(new Color(100, 60, 30));
 
         lblNombre = new JLabel("<html><center>" + casilla.getNombre() + "</center></html>", SwingConstants.CENTER);
         lblNombre.setFont(new Font("SansSerif", Font.PLAIN, 11));
@@ -43,7 +46,7 @@ public class PanelCasilla extends JPanel{
         lblFicha.setFont(new Font("SansSerif", Font.BOLD, 22));
         lblFicha.setForeground(new Color(180, 30, 30));
 
-        add(num, BorderLayout.NORTH);
+        add(lblNumero, BorderLayout.NORTH);
         add(lblNombre, BorderLayout.CENTER);
         add(lblFicha, BorderLayout.SOUTH);
 
@@ -62,6 +65,8 @@ public class PanelCasilla extends JPanel{
     }
 
     public void refrescar() {
+        lblNumero.setText(String.valueOf(casilla.getNumero()));
+        lblNombre.setText("<html><center>" + casilla.getNombre() + "</center></html>");
         if (casilla.isMarcada()) {
             lblFicha.setText("MARCADA");
             setBackground(new Color(220, 200, 160));

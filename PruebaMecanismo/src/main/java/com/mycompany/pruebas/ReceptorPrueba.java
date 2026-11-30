@@ -18,12 +18,11 @@ public class ReceptorPrueba implements IReceptorExterno {
     public ReceptorPrueba(String nombre){
         this.nombre = nombre;
     }
-    @Override
+
     public void iniciar() {
         System.out.println("[" + nombre + "] iniciado!");
     }
     
-    @Override
     public void detener(){
         System.out.println("[" + nombre + "] detenido!");
     }

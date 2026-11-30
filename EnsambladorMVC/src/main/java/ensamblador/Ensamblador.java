@@ -103,9 +103,10 @@ public class Ensamblador {
         String hostServidor = args.length > 0 ? args[0] : "localhost";
         int puertoServidor = args.length > 1 ? Integer.parseInt(args[1]) : 7000;
         int puertoLocalCliente = args.length > 2 ? Integer.parseInt(args[2]) : 7001;
-        String nombreJugador = args.length > 3 ? args[3] : "Ash Lynx";
+        String nombreJugador = args.length > 3 ? args[3] : "Nafitaffyy-" + puertoLocalCliente;
+        long idJugador = args.length > 4 ? Long.parseLong(args[4]) : (long) puertoLocalCliente;
 
-        JugadorDTO jugadorLocal = new JugadorDTO(1L, nombreJugador, "avatar_local");
+        JugadorDTO jugadorLocal = new JugadorDTO(idJugador, nombreJugador, "avatar_local");
 
         SwingUtilities.invokeLater(() -> {
             Ensamblador ensamblador = new Ensamblador();

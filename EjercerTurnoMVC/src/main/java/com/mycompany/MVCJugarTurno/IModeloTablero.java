@@ -5,9 +5,9 @@
 package com.mycompany.MVCJugarTurno;
 
 import dominio.Accion;
-import dominio.Carta;
 import dominio.Casilla;
 import dominio.Tarjeta;
+import dtos.JugadorDTO;
 
 import java.util.List;
 
@@ -35,5 +35,10 @@ public interface IModeloTablero {
 
     public int getSegundosRestantes();
 
+    public List<JugadorDTO> getRivales();
+
+    public boolean isPartidaTerminada();
+
+    public String getNombreGanador();
 
 }

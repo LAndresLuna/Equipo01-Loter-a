@@ -18,7 +18,7 @@ import serializadora.ISerializadora;
  */
 public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotificable, IReceptorExterno {
     
-    private final JugadorDTO jugador;
+    private JugadorDTO jugador;
     private final ISerializadora serializadora;
     private IDispatcher dispatcher;
     private MensajeDTO mensajeActual;
@@ -35,9 +35,21 @@ public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotifica
     
     @Override
     protected void ejecutar(){
+        if (mensajeActual == null || mensajeActual.getTipo() == null) {
+            return;
+        }
+        JugadorDTO jugadorEfectivo = mensajeActual.getJugador() != null ? mensajeActual.getJugador() : jugador;
         switch(mensajeActual.getTipo()) {
-            case MARCAR_CASILLA -> dominio.marcarCasilla(mensajeActual.getCasilla(), jugador);
-            case RECLAMAR_ACCION -> dominio.reclamarAccion(mensajeActual.getAccion(), jugador);
+            case REGISTRAR_JUGADOR -> {
+                if (jugadorEfectivo != null) {
+                    this.jugador = jugadorEfectivo;
+                }
+                dominio.registrarJugador(jugadorEfectivo);
+            }
+            case MARCAR_CASILLA -> dominio.marcarCasilla(mensajeActual.getCasilla(), jugadorEfectivo);
+            case RECLAMAR_ACCION -> dominio.reclamarAccion(mensajeActual.getAccion(), jugadorEfectivo);
+            default -> {
+            }
         }
     }
     
