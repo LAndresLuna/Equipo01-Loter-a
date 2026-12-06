@@ -7,16 +7,16 @@ import com.mycompany.loteria_fuentes.ClienteRemoto;
 import com.mycompany.loteria_fuentes.FuenteConocimiento;
 import com.mycompany.loteria_fuentes.Griton;
 import com.mycompany.loteria_fuentes.IFuenteNotificable;
+import com.mycompany.loteria_interceptorared.Receptora;
 import dispatcher.DispatcherFactory;
-import dispatcher.IDispatcher;
 import dtos.JugadorDTO;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.concurrent.CopyOnWriteArrayList;
 import receptor.IReceptorExterno;
 import receptor.Receptor;
-import serializadora.ISerializadora;
+import serializadora.IDeserializadoraParcial;
 import serializadora.SerializadoraFactory;
 
 /**
@@ -26,15 +26,16 @@ import serializadora.SerializadoraFactory;
  */
 public class Ensamblador {
 
-    private IReceptorExterno receptor;
-    private ClienteRemoto cliente;
+    private Receptora receptora;
     private Griton griton;
     private Control control;
     private IDominio dominio;
     private Receptor receptorRed;
-    private final List<FuenteConocimiento> fuentes = new ArrayList<>();
-    private final List<IFuenteNotificable> notificables = new ArrayList<>();
-    private final List<Receptor> receptoresRed = new ArrayList<>();
+    
+    // estas clases exóticas de array list es para que sean compartidas entre el control y las puedan
+    // modificar mientras el gritón y la red las recorren en otros hilos.
+    private final List<FuenteConocimiento> fuentes = new CopyOnWriteArrayList<>();
+    private final List<IFuenteNotificable> notificables = new CopyOnWriteArrayList<>();
 
     private Ensamblador() {
     }
@@ -77,57 +78,49 @@ public class Ensamblador {
 
         Ensamblador ensamblador = new Ensamblador();
         ensamblador.dominio = dominio != null ? dominio : DominioFactory.crear();
-
-        ISerializadora serializadora = SerializadoraFactory.crear();
-        IDispatcher dispatcher = DispatcherFactory.crear(hostCliente, puertoCliente);
-
-        ensamblador.cliente = new ClienteRemoto(jugadorDTO, serializadora, ensamblador.dominio);
-        ensamblador.cliente.setDispatcher(dispatcher);
-        ensamblador.receptor = ensamblador.cliente;
+        
+        IDeserializadoraParcial deserializadora = SerializadoraFactory.crearDeserializadoraParcial();
+        
+        ensamblador.receptora = new Receptora(deserializadora);
 
         ensamblador.griton = new Griton(ensamblador.dominio, 10);
-
-        ensamblador.fuentes.add(ensamblador.cliente);
         ensamblador.fuentes.add(ensamblador.griton);
-
-        ensamblador.notificables.add(ensamblador.cliente);
-
+        
+        ensamblador.agregarClienteRemoto(jugadorDTO, hostCliente, puertoCliente);
+        
         ensamblador.control = new Control(ensamblador.fuentes, ensamblador.notificables);
         ensamblador.dominio.suscribir(ensamblador.control);
-
-        ensamblador.receptorRed = new Receptor(puertoServidor, ensamblador.receptor);
-        ensamblador.receptoresRed.add(ensamblador.receptorRed);
+        
+        ensamblador.receptorRed = new Receptor(puertoServidor, ensamblador.receptora);
         return ensamblador;
     }
 
     /**
-     * Agrega una instancia adicional de Cleinte remoto un receptor y un dispatcher
+     * Agrega una instancia adicional de Cliente remoto un receptor y un dispatcher
      * por cliente compartiendo el mismo Blackboard.
      *
      * @param puertoServidor puerto donde escucha el servidor para este cliente
      * @param hostCliente host del cliente remoto
      * @param puertoCliente puerto de retorno del cliente remoto
+     * @return ClienteRemoto 
      * @throws IOException si falla al abrir el receptor en puertoServidor
      */
-    public void agregarClienteRemoto(int puertoServidor, String hostCliente, int puertoCliente) throws IOException {
-        ISerializadora serializadora = SerializadoraFactory.crear();
-        IDispatcher dispatcher = DispatcherFactory.crear(hostCliente, puertoCliente);
-        JugadorDTO jugadorAdicional = new JugadorDTO((long) puertoCliente, "Majojo-" + puertoCliente, "avatar_" + puertoCliente);
-
-        ClienteRemoto nuevoCliente = new ClienteRemoto(jugadorAdicional, serializadora, dominio);
-        nuevoCliente.setDispatcher(dispatcher);
-        fuentes.add(nuevoCliente);
-        notificables.add(nuevoCliente);
-
-        Receptor nuevoReceptor = new Receptor(puertoServidor, nuevoCliente);
-        receptoresRed.add(nuevoReceptor);
-        nuevoReceptor.iniciar();
+    public ClienteRemoto agregarClienteRemoto(JugadorDTO jugador, String hostCliente, int puertoCliente) {
+        ClienteRemoto nuevo = new ClienteRemoto(jugador, SerializadoraFactory.crearSerializadora(), dominio);
+        nuevo.setDispatcher(DispatcherFactory.crear(hostCliente, puertoCliente));
+        receptora.agregarCliente(nuevo);
+        fuentes.add(nuevo);
+        notificables.add(nuevo);
+        return nuevo;
+    }
+    
+    public ClienteRemoto agregarClienteRemoto(String hostCliente, int puertoCliente) {
+        JugadorDTO j = new JugadorDTO((long) puertoCliente, "Jugador-" + puertoCliente, "avatar_" + puertoCliente);
+        return agregarClienteRemoto(j, hostCliente, puertoCliente);
     }
 
     public void iniciar() throws IOException {
-        for (Receptor r : receptoresRed) {
-            r.iniciar();
-        }
+        receptorRed.iniciar();
         if (griton != null) {
             griton.iniciar();
         }
@@ -137,17 +130,13 @@ public class Ensamblador {
         if (griton != null) {
             griton.detener();
         }
-        for (Receptor r : receptoresRed) {
-            r.detener();
+        if (receptorRed != null) {
+            receptorRed.detener();
         }
     }
 
     public IReceptorExterno getReceptor() {
-        return receptor;
-    }
-
-    public ClienteRemoto getCliente() {
-        return cliente;
+        return receptora;
     }
 
     public Control getControl() {
@@ -164,9 +153,10 @@ public class Ensamblador {
         int puertoCliente = args.length > 2 ? Integer.parseInt(args[2]) : 7001;
 
         Ensamblador servidor = Ensamblador.EnsambladorClienteRemoto(puertoServidor, hostCliente, puertoCliente);
+        servidor.agregarClienteRemoto(hostCliente, puertoCliente);
         try {
             servidor.iniciar();
-            servidor.agregarClienteRemoto(puertoServidor + 10, hostCliente, puertoCliente + 1);
+            System.out.println("Servidor escuchando en el puerto " + puertoServidor);
             System.out.println("Cliente 1 en Servidor:" + puertoServidor + " | Cliente:" + hostCliente + ":" + puertoCliente);
             System.out.println("Cliente 2 en Servidor:" + (puertoServidor + 10) + " | Cliente:" + hostCliente + ":" + (puertoCliente + 1));
             System.out.println("Presiona ENTER para sacar tarjeta, o escribe 'salir' para detener.");

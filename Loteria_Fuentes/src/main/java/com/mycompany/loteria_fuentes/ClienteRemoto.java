@@ -5,18 +5,18 @@
 package com.mycompany.loteria_fuentes;
 
 import com.mycompany.loteria_dominio.IDominio;
+import com.mycompany.loteria_interceptorared.IFuenteEntregable;
 import dispatcher.IDispatcher;
 import dtos.DominioDTO;
 import dtos.JugadorDTO;
 import dtos.MensajeDTO;
-import receptor.IReceptorExterno;
 import serializadora.ISerializadora;
 
 /**
  *
  * @author maria
  */
-public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotificable, IReceptorExterno {
+public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotificable, IFuenteEntregable {
     
     private JugadorDTO jugador;
     private final ISerializadora serializadora;
@@ -40,6 +40,7 @@ public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotifica
         }
         JugadorDTO jugadorEfectivo = mensajeActual.getJugador() != null ? mensajeActual.getJugador() : jugador;
         switch(mensajeActual.getTipo()) {
+            // esto está mal. si el cliente ni existe cómo se va a registrar ?
             case REGISTRAR_JUGADOR -> {
                 if (jugadorEfectivo != null) {
                     this.jugador = jugadorEfectivo;
@@ -57,10 +58,15 @@ public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotifica
     public void notificarCambio(DominioDTO dominio){
         dispatcher.enviar(serializadora.serializar(MensajeDTO.estado(dominio)));
     }
-    
+
     @Override
-    public void update(byte[] mensaje){
+    public void notificarLlegada(byte[] mensaje) {
         mensajeActual = serializadora.deserializar(mensaje);
         ejecutar();
+    }
+
+    @Override
+    public Long getIdJugador() {
+        return jugador.getId();
     }
 }

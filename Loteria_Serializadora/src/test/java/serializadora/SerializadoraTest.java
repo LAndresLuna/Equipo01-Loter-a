@@ -29,7 +29,7 @@ class SerializadoraTest {
 
     @BeforeEach
     void setUp() {
-        serializadora = SerializadoraFactory.crear();
+        serializadora = SerializadoraFactory.crearSerializadora();
     }
 
     @Test

@@ -16,6 +16,7 @@
         <module>Loteria_control</module>
         <module>EnsambladorServidor</module>
         <module>EnsambladorMVC</module>
+        <module>Loteria_InterceptoraRed</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

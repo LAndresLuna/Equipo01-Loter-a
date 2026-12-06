@@ -11,7 +11,11 @@ public final class SerializadoraFactory {
     /**
      * Crea una nueva instancia de {@link ISerializadora}.
      */
-    public static ISerializadora crear() {
+    public static ISerializadora crearSerializadora() {
+        return new Serializadora();
+    }
+    
+    public static IDeserializadoraParcial crearDeserializadoraParcial(){
         return new Serializadora();
     }
 }
