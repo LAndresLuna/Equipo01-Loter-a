@@ -8,8 +8,12 @@ import com.mycompany.loteria_dominio.IDominio;
 import com.mycompany.loteria_interceptorared.IFuenteEntregable;
 import dispatcher.IDispatcher;
 import dtos.DominioDTO;
+import dtos.EstadoActualizadoDTO;
 import dtos.JugadorDTO;
+import dtos.MarcarCasillaDTO;
 import dtos.MensajeDTO;
+import dtos.ReclamarAccionDTO;
+import dtos.RegistrarJugadorDTO;
 import serializadora.ISerializadora;
 
 /**
@@ -19,14 +23,14 @@ import serializadora.ISerializadora;
 public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotificable, IFuenteEntregable {
     
     private JugadorDTO jugador;
-    private final ISerializadora serializadora;
+    private final ISerializadora serializador;
     private IDispatcher dispatcher;
     private MensajeDTO mensajeActual;
     
     public ClienteRemoto(JugadorDTO j, ISerializadora s, IDominio dominio){
         super(dominio);
         jugador = j;
-        serializadora = s;
+        serializador = s;
     }
     
     public void setDispatcher(IDispatcher d){
@@ -35,38 +39,43 @@ public class ClienteRemoto extends FuenteConocimiento implements IFuenteNotifica
     
     @Override
     protected void ejecutar(){
-        if (mensajeActual == null || mensajeActual.getTipo() == null) {
-            return;
-        }
-        JugadorDTO jugadorEfectivo = mensajeActual.getJugador() != null ? mensajeActual.getJugador() : jugador;
-        switch(mensajeActual.getTipo()) {
-            // esto está mal. si el cliente ni existe cómo se va a registrar ?
-            case REGISTRAR_JUGADOR -> {
+        switch (mensajeActual) {
+            case RegistrarJugadorDTO reg -> {
+                JugadorDTO jugadorEfectivo = resolverJugador(reg.getJugador());
                 if (jugadorEfectivo != null) {
                     this.jugador = jugadorEfectivo;
                 }
                 dominio.registrarJugador(jugadorEfectivo);
             }
-            case MARCAR_CASILLA -> dominio.marcarCasilla(mensajeActual.getCasilla(), jugadorEfectivo);
-            case RECLAMAR_ACCION -> dominio.reclamarAccion(mensajeActual.getAccion(), jugadorEfectivo);
-            default -> {
+            case MarcarCasillaDTO marcar ->
+                    dominio.marcarCasilla(marcar.getCasilla(), resolverJugador(marcar.getJugador()));
+            case ReclamarAccionDTO reclamar ->
+                    dominio.reclamarAccion(reclamar.getAccion(), resolverJugador(reclamar.getJugador()));
+            case null, default -> {
             }
         }
+    }
+
+    private JugadorDTO resolverJugador(JugadorDTO jugadorEvento) {
+        return jugadorEvento != null ? jugadorEvento : jugador;
     }
     
     @Override
     public void notificarCambio(DominioDTO dominio){
-        dispatcher.enviar(serializadora.serializar(MensajeDTO.estado(dominio)));
+        if (dispatcher == null) {
+            return;
+        }
+        dispatcher.enviar(serializador.serializar(new EstadoActualizadoDTO(dominio)));
     }
 
     @Override
     public void notificarLlegada(byte[] mensaje) {
-        mensajeActual = serializadora.deserializar(mensaje);
+        mensajeActual = serializador.deserializar(mensaje);
         ejecutar();
     }
 
     @Override
     public Long getIdJugador() {
-        return jugador.getId();
+        return jugador != null ? jugador.getId() : null;
     }
 }

@@ -4,8 +4,14 @@ import com.mycompany.loteria_comun.enums.NombreAccion;
 import dispatcher.IDispatcher;
 import dtos.CasillaDTO;
 import dtos.DominioDTO;
+import dtos.EstadoActualizadoDTO;
+import dtos.IEvento;
 import dtos.JugadorDTO;
+import dtos.JugadorRegistradoDTO;
+import dtos.MarcarCasillaDTO;
 import dtos.MensajeDTO;
+import dtos.ReclamarAccionDTO;
+import dtos.RegistrarJugadorDTO;
 import receptor.IReceptorExterno;
 import serializadora.ISerializadora;
 import serializadora.SerializadoraFactory;
@@ -13,7 +19,7 @@ import serializadora.SerializadoraFactory;
 /**
  * Frontera de red del subsistema MVC Jugar Turno como Fuente de Conocimiento del Blackboard.
  *
- *@author nafbr
+ * @author nafbr
  */
 public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
 
@@ -31,7 +37,7 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
             JugadorDTO jugadorLocal,
             String hostServidor,
             int puertoServidor) {
-        this(modelo, dispatcher, SerializadoraFactory.crear(), jugadorLocal, hostServidor, puertoServidor);
+        this(modelo, dispatcher, SerializadoraFactory.crearSerializadora(), jugadorLocal, hostServidor, puertoServidor);
     }
 
     public AdaptadorRedMVC(
@@ -46,7 +52,7 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
             this.modelo.setIdJugadorLocal(jugadorLocal.getId());
         }
         this.dispatcher = dispatcher;
-        this.serializadora = serializadora != null ? serializadora : SerializadoraFactory.crear();
+        this.serializadora = serializadora != null ? serializadora : SerializadoraFactory.crearSerializadora();
         this.jugadorLocal = jugadorLocal;
         this.hostServidor = hostServidor;
         this.puertoServidor = puertoServidor;
@@ -58,7 +64,7 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
 
     @Override
     public void enviarMarcarCasilla(dominio.Casilla casilla) {
-        if (casilla == null || dispatcher == null) {
+        if (casilla == null) {
             return;
         }
         CasillaDTO dto = new CasillaDTO();
@@ -67,14 +73,12 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
         dto.setFila(casilla.getFila());
         dto.setColumna(casilla.getColumna());
 
-        MensajeDTO mensaje = MensajeDTO.marcarCasilla(dto);
-        byte[] bytes = serializadora.serializar(mensaje);
-        dispatcher.enviar(bytes);
+        enviarEvento(new MarcarCasillaDTO(dto, jugadorLocal));
     }
 
     @Override
     public void enviarReclamarAccion(String nombreAccion) {
-        if (nombreAccion == null || dispatcher == null) {
+        if (nombreAccion == null) {
             return;
         }
         NombreAccion accionEnum = mapearAccion(nombreAccion);
@@ -82,19 +86,12 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
             return;
         }
 
-        MensajeDTO mensaje = MensajeDTO.reclamarAccion(accionEnum);
-        byte[] bytes = serializadora.serializar(mensaje);
-        dispatcher.enviar(bytes);
+        enviarEvento(new ReclamarAccionDTO(accionEnum, jugadorLocal));
     }
 
     @Override
     public void registrarJugador(String ipRetorno, int puertoRetorno) {
-        if (dispatcher == null) {
-            return;
-        }
-        MensajeDTO mensaje = MensajeDTO.registrarJugador(jugadorLocal, ipRetorno, puertoRetorno);
-        byte[] bytes = serializadora.serializar(mensaje);
-        dispatcher.enviar(bytes);
+        enviarEvento(new RegistrarJugadorDTO(jugadorLocal, ipRetorno, puertoRetorno));
     }
 
     @Override
@@ -106,16 +103,20 @@ public class AdaptadorRedMVC implements IReceptorExterno, IEnviadorAccionesMVC {
 
     @Override
     public void update(byte[] mensaje) {
-        MensajeDTO m = serializadora.deserializar(mensaje);
-        if (m.getDominio() != null) {
-            procesarEstado(m.getDominio());
+        MensajeDTO evento = serializadora.deserializar(mensaje);
+        switch (evento) {
+            case EstadoActualizadoDTO estado -> procesarEstado(estado.getDominio());
+            case JugadorRegistradoDTO registrado -> procesarEstado(registrado.getDominio());
+            case null, default -> {
+            }
+        }
+    }
+
+    private void enviarEvento(IEvento evento) {
+        if (dispatcher == null || evento == null) {
             return;
         }
-
-        MensajeDTO mensajeDTO = serializadora.deserializar(mensaje);
-        if (mensajeDTO != null && mensajeDTO.getDominio() != null) {
-            procesarEstado(mensajeDTO.getDominio());
-        }
+        dispatcher.enviar(serializadora.serializar(evento));
     }
 
     private void procesarEstado(DominioDTO dominio) {

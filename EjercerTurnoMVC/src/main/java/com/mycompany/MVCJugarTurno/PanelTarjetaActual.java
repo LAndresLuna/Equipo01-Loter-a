@@ -58,6 +58,10 @@ public class PanelTarjetaActual extends JPanel{
         add(lblTimer, BorderLayout.SOUTH);
     }
 
+    public void mostrarTarjetaActual(Tarjeta tarjeta) {
+        mostrarTarjeta(tarjeta);
+    }
+
     public void mostrarTarjeta(Tarjeta tarjeta) {
         if (tarjeta == null) {
             lblNumero.setText("#");

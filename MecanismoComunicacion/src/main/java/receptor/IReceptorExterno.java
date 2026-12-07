@@ -4,14 +4,11 @@
  */
 package receptor;
 
-import cola.IObserverCola;
-
 /**
  *
  * @author maria
  */
-public interface IReceptorExterno extends IObserverCola{
+public interface IReceptorExterno {
     
-    @Override
     public void update(byte[] mensaje); 
 }

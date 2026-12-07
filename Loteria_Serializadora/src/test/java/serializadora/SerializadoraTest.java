@@ -1,14 +1,24 @@
 package serializadora;
 
+import com.mycompany.loteria_comun.enums.EstadoPartida;
 import com.mycompany.loteria_comun.enums.NombreAccion;
 import com.mycompany.loteria_comun.enums.NombreTarjeta;
 import com.mycompany.loteria_comun.enums.TipoMensaje;
 import dtos.CartaDTO;
+import dtos.CartaSeleccionadaDTO;
 import dtos.CasillaDTO;
 import dtos.DetalleJugadorDTO;
 import dtos.DominioDTO;
+import dtos.EstadoActualizadoDTO;
+import dtos.IEvento;
 import dtos.JugadorDTO;
+import dtos.JugadorRegistradoDTO;
+import dtos.MarcarCasillaDTO;
 import dtos.MensajeDTO;
+import dtos.PartidaArrancadaDTO;
+import dtos.ReclamarAccionDTO;
+import dtos.RegistrarJugadorDTO;
+import dtos.SeleccionarCartaDTO;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -18,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,11 +53,12 @@ class SerializadoraTest {
     @Test
     void roundTripRegistrarJugador() {
         JugadorDTO jugador = crearJugador(1L, "Andrés", "avatar1.png");
-        MensajeDTO original = MensajeDTO.registrarJugador(jugador, "192.168.1.25", 5000);
+        RegistrarJugadorDTO original = new RegistrarJugadorDTO(jugador, "192.168.1.25", 5000);
 
-        MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
+        MensajeDTO deserializado = serializadora.deserializar(serializadora.serializar(original));
+        RegistrarJugadorDTO resultado = assertInstanceOf(RegistrarJugadorDTO.class, deserializado);
 
-        assertEquals(TipoMensaje.REGISTRAR_JUGADOR, resultado.getTipo());
+        assertEquals(TipoMensaje.REGISTRAR_JUGADOR, resultado.getTipoMensaje());
         assertNotNull(resultado.getJugador());
         assertEquals(1L, resultado.getJugador().getId());
         assertEquals("Andrés", resultado.getJugador().getNombre());
@@ -58,11 +70,12 @@ class SerializadoraTest {
     @Test
     void roundTripMarcarCasilla() {
         CasillaDTO casilla = crearCasilla(33L, NombreTarjeta.LA_ARANA, false, 2, 1);
-        MensajeDTO original = MensajeDTO.marcarCasilla(casilla);
+        MarcarCasillaDTO original = new MarcarCasillaDTO(casilla);
 
-        MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
+        MensajeDTO deserializado = serializadora.deserializar(serializadora.serializar(original));
+        MarcarCasillaDTO resultado = assertInstanceOf(MarcarCasillaDTO.class, deserializado);
 
-        assertEquals(TipoMensaje.MARCAR_CASILLA, resultado.getTipo());
+        assertEquals(TipoMensaje.MARCAR_CASILLA, resultado.getTipoMensaje());
         assertNull(resultado.getJugador());
         assertNotNull(resultado.getCasilla());
         assertEquals(33L, resultado.getCasilla().getId());
@@ -76,11 +89,12 @@ class SerializadoraTest {
 
     @Test
     void roundTripReclamarAccion() {
-        MensajeDTO original = MensajeDTO.reclamarAccion(NombreAccion.CUATRO_ESQUINAS);
+        ReclamarAccionDTO original = new ReclamarAccionDTO(NombreAccion.CUATRO_ESQUINAS);
 
-        MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
+        MensajeDTO deserializado = serializadora.deserializar(serializadora.serializar(original));
+        ReclamarAccionDTO resultado = assertInstanceOf(ReclamarAccionDTO.class, deserializado);
 
-        assertEquals(TipoMensaje.RECLAMAR_ACCION, resultado.getTipo());
+        assertEquals(TipoMensaje.RECLAMAR_ACCION, resultado.getTipoMensaje());
         assertNull(resultado.getJugador());
         assertEquals(NombreAccion.CUATRO_ESQUINAS, resultado.getAccion());
     }
@@ -101,11 +115,12 @@ class SerializadoraTest {
         jugador.setDetalle(detalle);
 
         DominioDTO dominio = new DominioDTO();
-        MensajeDTO original = MensajeDTO.jugadorRegistrado(jugador, dominio);
+        JugadorRegistradoDTO original = new JugadorRegistradoDTO(jugador, dominio);
 
-        MensajeDTO resultado = serializadora.deserializar(serializadora.serializar(original));
+        MensajeDTO deserializado = serializadora.deserializar(serializadora.serializar(original));
+        JugadorRegistradoDTO resultado = assertInstanceOf(JugadorRegistradoDTO.class, deserializado);
 
-        assertEquals(TipoMensaje.JUGADOR_REGISTRADO, resultado.getTipo());
+        assertEquals(TipoMensaje.JUGADOR_REGISTRADO, resultado.getTipoMensaje());
         assertNotNull(resultado.getDominio());
         CartaDTO cartaResultado = resultado.getJugador().getDetalle().getCarta();
         assertEquals(10, cartaResultado.getNumeroTablero());
@@ -127,14 +142,13 @@ class SerializadoraTest {
                 crearCasilla(27L, NombreTarjeta.EL_CORAZON, true, 0, 1)
         ))));
 
-        MensajeDTO original = new MensajeDTO(
-                TipoMensaje.ESTADO,
-                ganador,
-                null,
-                NombreAccion.LLENA,
-                new DominioDTO(),
-                null,
-                null,
+        DominioDTO dominio = new DominioDTO();
+        dominio.setGanador(ganador);
+        dominio.setEstado(EstadoPartida.TERMINADA);
+        dominio.setPartidaTerminada(true);
+
+        EstadoActualizadoDTO original = new EstadoActualizadoDTO(
+                dominio,
                 "¡Lotería! Ganó con La araña y El corazón"
         );
 
@@ -143,35 +157,49 @@ class SerializadoraTest {
         assertTrue(json.contains("Íñigo Castañeda"));
         assertTrue(json.contains("¡Lotería! Ganó con La araña y El corazón"));
 
-        MensajeDTO resultado = serializadora.deserializar(bytes);
+        EstadoActualizadoDTO resultado = assertInstanceOf(
+                EstadoActualizadoDTO.class, serializadora.deserializar(bytes));
 
-        assertEquals(TipoMensaje.ESTADO, resultado.getTipo());
+        assertEquals(TipoMensaje.ESTADO, resultado.getTipoMensaje());
         assertNotNull(resultado.getDominio());
         assertEquals("¡Lotería! Ganó con La araña y El corazón", resultado.getDetalleMensaje());
-        assertEquals(NombreAccion.LLENA, resultado.getAccion());
-        assertNotNull(resultado.getJugador());
-        assertEquals("Íñigo Castañeda", resultado.getJugador().getNombre());
-        assertTrue(resultado.getJugador().isGanador());
-        assertEquals(1300, resultado.getJugador().getDetalle().getPuntaje());
-        assertEquals(2, resultado.getJugador().getDetalle().getCarta().getCasillas().size());
+        assertNotNull(resultado.getDominio().getGanador());
+        JugadorDTO ganadorLeido = resultado.getDominio().getGanador();
+        assertEquals("Íñigo Castañeda", ganadorLeido.getNombre());
+        assertTrue(ganadorLeido.isGanador());
+        assertEquals(1300, ganadorLeido.getDetalle().getPuntaje());
+        assertEquals(2, ganadorLeido.getDetalle().getCarta().getCasillas().size());
         assertEquals(NombreTarjeta.LA_ARANA.getEtiqueta(),
-                resultado.getJugador().getDetalle().getCarta().getCasillas().get(0).getNombre().getEtiqueta());
+                ganadorLeido.getDetalle().getCarta().getCasillas().get(0).getNombre().getEtiqueta());
         assertEquals(NombreTarjeta.EL_CORAZON,
-                resultado.getJugador().getDetalle().getCarta().getCasillas().get(1).getNombre());
+                ganadorLeido.getDetalle().getCarta().getCasillas().get(1).getNombre());
     }
 
     @Test
-    void sobrecargaSerializarDominioEnvuelveEnEstado() {
+    void sobrecargaSerializarDominioYDeserializacionSinTipoEvento() {
         byte[] bytes = serializadora.serializar(new DominioDTO());
-        MensajeDTO resultado = serializadora.deserializar(bytes);
+        EstadoActualizadoDTO resultado = assertInstanceOf(
+                EstadoActualizadoDTO.class, serializadora.deserializar(bytes));
 
-        assertEquals(TipoMensaje.ESTADO, resultado.getTipo());
+        assertEquals(TipoMensaje.ESTADO, resultado.getTipoMensaje());
         assertNotNull(resultado.getDominio());
+
+        IEvento evento = new ReclamarAccionDTO(NombreAccion.CENTRO);
+        ReclamarAccionDTO reclamar = assertInstanceOf(
+                ReclamarAccionDTO.class, serializadora.deserializar(serializadora.serializar(evento)));
+        assertEquals(NombreAccion.CENTRO, reclamar.getAccion());
+
+        String jsonSinDiscriminador = "{\"tipoMensaje\":\"MARCAR_CASILLA\",\"casilla\":{\"numero\":5}}";
+        MarcarCasillaDTO desdeJsonBase = assertInstanceOf(
+                MarcarCasillaDTO.class,
+                serializadora.deserializar(jsonSinDiscriminador.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(5, desdeJsonBase.getCasilla().getNumero());
     }
 
     @Test
     void erroresAlSerializarODeserializarLanzanSerializacionException() {
         assertThrows(SerializacionException.class, () -> serializadora.serializar((MensajeDTO) null));
+        assertThrows(SerializacionException.class, () -> serializadora.serializar((IEvento) null));
         assertThrows(SerializacionException.class, () -> serializadora.serializar((DominioDTO) null));
         assertThrows(SerializacionException.class, () -> serializadora.serializar(new MensajeDTO()));
         assertThrows(SerializacionException.class, () -> serializadora.deserializar(null));
@@ -180,6 +208,43 @@ class SerializadoraTest {
                 () -> serializadora.deserializar("{json-corrupto".getBytes(StandardCharsets.UTF_8)));
         assertThrows(SerializacionException.class,
                 () -> serializadora.deserializar("{}".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void deserializadoraParcialExtraeJugadorYSerializaNuevosDtos() {
+        IDeserializadoraParcial parcial = SerializadoraFactory.crearDeserializadoraParcial();
+        JugadorDTO jugador = crearJugador(99L, "Sofía", "avatar99.png");
+        byte[] bytes = serializadora.serializar(new MarcarCasillaDTO(
+                crearCasilla(5L, NombreTarjeta.EL_GALLO, false, 0, 0), jugador));
+
+        JugadorDTO extraido = parcial.extraerJugador(bytes);
+        assertEquals(99L, extraido.getId());
+        assertEquals("Sofía", extraido.getNombre());
+
+        CartaDTO carta = new CartaDTO(10L, 10, "img/tableros/10.png", List.of());
+        SeleccionarCartaDTO sel = new SeleccionarCartaDTO(TipoMensaje.REGISTRAR_JUGADOR, "carta", carta, jugador);
+        SeleccionarCartaDTO selLeido = assertInstanceOf(
+                SeleccionarCartaDTO.class, serializadora.deserializar(serializadora.serializar(sel)));
+        assertEquals("Sofía", selLeido.getJugador().getNombre());
+        assertEquals(10L, selLeido.getCarta().getId());
+
+        CartaSeleccionadaDTO seleccionada = new CartaSeleccionadaDTO(TipoMensaje.JUGADOR_REGISTRADO, "ok", carta, 99L);
+        CartaSeleccionadaDTO seleccionadaLeida = assertInstanceOf(
+                CartaSeleccionadaDTO.class, serializadora.deserializar(serializadora.serializar(seleccionada)));
+        assertEquals(99L, seleccionadaLeida.getIdJugador());
+
+        PartidaArrancadaDTO arrancada = new PartidaArrancadaDTO(TipoMensaje.ESTADO, "inicio");
+        PartidaArrancadaDTO arrancadaLeida = assertInstanceOf(
+                PartidaArrancadaDTO.class, serializadora.deserializar(serializadora.serializar(arrancada)));
+        assertEquals("inicio", arrancadaLeida.getDetalleMensaje());
+
+        DominioDTO dominio = new DominioDTO();
+        dominio.setEstado(EstadoPartida.SELECCIONANDO_CARTAS);
+        dominio.setGanador(jugador);
+        EstadoActualizadoDTO estadoLeido = assertInstanceOf(
+                EstadoActualizadoDTO.class, serializadora.deserializar(serializadora.serializar(dominio)));
+        assertEquals(EstadoPartida.SELECCIONANDO_CARTAS, estadoLeido.getDominio().getEstado());
+        assertEquals("Sofía", estadoLeido.getDominio().getGanador().getNombre());
     }
 
     private static JugadorDTO crearJugador(Long id, String nombre, String imagen) {

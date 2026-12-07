@@ -39,7 +39,7 @@ class Carta {
     public boolean marcarCasilla(long id, Tarjeta tarjetaActual) {
         for (Casilla c : casillas) {
             if (c.getNumero() == id) {
-                return c.validarCasilla(tarjetaActual) && c.marcar();
+                return c.marcar(tarjetaActual);
             }
         }
         return false;

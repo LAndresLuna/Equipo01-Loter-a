@@ -19,6 +19,8 @@ public interface IModeloTablero {
 
     public void suscribir(IObserverTablero observador);
 
+    public void notificarSubs();
+
     public Tarjeta getTarjetaActual();
 
     public Integer consultarPuntaje();

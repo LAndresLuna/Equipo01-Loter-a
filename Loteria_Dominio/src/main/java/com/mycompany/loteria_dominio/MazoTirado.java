@@ -12,11 +12,16 @@ import java.util.List;
 class MazoTirado {
 
     private final List<Tarjeta> listaTarjetas = new ArrayList<>();
-    private Integer cantidadTarjetas;
-    private Tarjeta tarjeta;
+    private Integer cantidadTarjetas = 0;
+    private Tarjeta ultimaTarjeta;
 
     public void addTarjetaMazo(Tarjeta tarjeta) {
+        if (tarjeta == null) {
+            return;
+        }
         listaTarjetas.add(tarjeta);
+        ultimaTarjeta = tarjeta;
+        cantidadTarjetas = listaTarjetas.size();
     }
 
     /**

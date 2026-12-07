@@ -1,7 +1,6 @@
 package com.mycompany.loteria_dominio;
 
-import com.mycompany.loteria_comun.enums.NombreAccion;
-import com.mycompany.loteria_comun.enums.NombreTarjeta;
+import com.mycompany.loteria_comun.enums.EstadoPartida;
 import dtos.AccionDTO;
 import dtos.CartaDTO;
 import dtos.CasillaDTO;
@@ -44,7 +43,7 @@ public class MapperDominio {
         for (Casilla c : carta.getCasillas()) {
             casillasDTO.add(aCasillaDTO(c));
         }
-        return new CartaDTO(carta.getNumeroTablero(), carta.getImgTablero(), casillasDTO);
+        return new CartaDTO((long) carta.getNumeroTablero(), carta.getNumeroTablero(), carta.getImgTablero(), casillasDTO);
     }
 
     public static JugadorDTO aJugadorDTO(Jugador j) {
@@ -87,6 +86,10 @@ public class MapperDominio {
     public static DominioDTO aDominioDTO(Partida p, Tarjeta tarjetaActual, String error, boolean terminada) {
         PartidaDTO partidaDTO = aPartidaDTO(p);
         TarjetaDTO tarjetaDTO = aTarjetaDTO(tarjetaActual);
-        return new DominioDTO(partidaDTO, tarjetaDTO, error, terminada);
+        JugadorDTO ganadorDTO = p != null ? aJugadorDTO(p.getGanador()) : null;
+        EstadoPartida estado = p != null && p.getEstado() != null
+                ? p.getEstado()
+                : (terminada ? EstadoPartida.TERMINADA : EstadoPartida.EN_CURSO);
+        return new DominioDTO(ganadorDTO, partidaDTO, tarjetaDTO, error, terminada, estado);
     }
 }

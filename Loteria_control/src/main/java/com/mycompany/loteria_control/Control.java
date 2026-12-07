@@ -9,6 +9,7 @@ import com.mycompany.loteria_fuentes.FuenteConocimiento;
 import com.mycompany.loteria_fuentes.IFuenteNotificable;
 import dtos.DominioDTO;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  *
@@ -20,9 +21,21 @@ public class Control implements IObserverDominio{
     private List<IFuenteNotificable> notificables;
     private DominioDTO dominioActual;
 
+    public Control() {
+        this.fuentesConocimiento = new CopyOnWriteArrayList<>();
+        this.notificables = new CopyOnWriteArrayList<>();
+    }
+
     public Control(List<FuenteConocimiento> fuentesConocimiento, List<IFuenteNotificable> notificables) {
-        this.fuentesConocimiento = fuentesConocimiento;
-        this.notificables = notificables;
+        this.fuentesConocimiento = asegurarListaSegura(fuentesConocimiento);
+        this.notificables = asegurarListaSegura(notificables);
+    }
+
+    private static <T> List<T> asegurarListaSegura(List<T> lista) {
+        if (lista == null) {
+            return new CopyOnWriteArrayList<>();
+        }
+        return (lista instanceof CopyOnWriteArrayList<T>) ? lista : new CopyOnWriteArrayList<>(lista);
     }
     
     @Override
@@ -35,6 +48,18 @@ public class Control implements IObserverDominio{
             for(FuenteConocimiento fuente : fuentesConocimiento){
                 fuente.detener();
             }
+        }
+    }
+
+    public void suscribirFuente(FuenteConocimiento f) {
+        if (f != null && !fuentesConocimiento.contains(f)) {
+            fuentesConocimiento.add(f);
+        }
+    }
+
+    public void suscribirNotificable(IFuenteNotificable n) {
+        if (n != null && !notificables.contains(n)) {
+            notificables.add(n);
         }
     }
     

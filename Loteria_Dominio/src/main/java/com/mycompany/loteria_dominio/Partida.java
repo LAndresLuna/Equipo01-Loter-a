@@ -1,5 +1,6 @@
 package com.mycompany.loteria_dominio;
 
+import com.mycompany.loteria_comun.enums.EstadoPartida;
 import com.mycompany.loteria_comun.enums.NombreAccion;
 import dtos.DominioDTO;
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ class Partida {
     private final Mazo mazo;
     private final MazoTirado tirado;
     private boolean terminada;
+    private EstadoPartida estado = EstadoPartida.EN_CURSO;
     private String ultimoError = "";
     private Long idJugadorError;
     
@@ -86,6 +88,10 @@ class Partida {
         return terminada;
     }
 
+    public EstadoPartida getEstado() {
+        return estado;
+    }
+
     public Tarjeta getUltimaTarjeta() {
         return tirado.getUltimaTarjeta();
     }
@@ -96,10 +102,10 @@ class Partida {
         }
     }
     
-    public void sacarTarjeta() {
+    public Tarjeta sacarTarjeta() {
         if (mazo.estaVacio()) {
             terminarPartida();
-            return;
+            return null;
         }
         Tarjeta t = mazo.getTarjetaRandom();
         mazo.removeTarjeta(t);
@@ -108,9 +114,10 @@ class Partida {
         idJugadorError = null;
         actualizarDominioDTO();
         notificar();
+        return t;
     }
     
-    public void notificar() {
+    private void notificar() {
         for (IObserverDominio s : suscriptores) {
             s.alCambiarEstado(dominio);
         }
@@ -185,6 +192,7 @@ class Partida {
     
     public void terminarPartida() {
         this.terminada = true;
+        this.estado = EstadoPartida.TERMINADA;
         actualizarDominioDTO();
         notificar();
     }

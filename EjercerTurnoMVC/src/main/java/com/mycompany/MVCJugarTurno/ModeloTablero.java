@@ -4,6 +4,7 @@
  */
 package com.mycompany.MVCJugarTurno;
 
+import com.mycompany.loteria_comun.enums.EstadoPartida;
 import dominio.Accion;
 import dominio.Carta;
 import dominio.Casilla;
@@ -158,7 +159,12 @@ public class ModeloTablero implements IModeloTablero {
         } else {
             this.error = "";
         }
-        this.partidaTerminada = dominioDTO.isPartidaTerminada();
+        this.partidaTerminada = dominioDTO.isPartidaTerminada()
+                || dominioDTO.getEstado() == EstadoPartida.TERMINADA;
+
+        if (dominioDTO.getGanador() != null) {
+            this.nombreGanador = dominioDTO.getGanador().getNombre();
+        }
 
         if (dominioDTO.getPartida() != null) {
             if (dominioDTO.getPartida().getGanador() != null) {

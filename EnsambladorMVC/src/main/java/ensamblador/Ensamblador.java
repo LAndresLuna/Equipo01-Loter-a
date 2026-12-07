@@ -46,7 +46,7 @@ public class Ensamblador {
         this.modelo = new ModeloTablero(new FachadaLoteria(), nombreJugador);
 
         IDispatcher dispatcher = DispatcherFactory.crear(hostServidor, puertoServidor);
-        ISerializadora serializadora = SerializadoraFactory.crear();
+        ISerializadora serializadora = SerializadoraFactory.crearSerializadora();
 
         this.adaptadorRed = new AdaptadorRedMVC(
                 modelo, dispatcher, serializadora, jugador, hostServidor, puertoServidor

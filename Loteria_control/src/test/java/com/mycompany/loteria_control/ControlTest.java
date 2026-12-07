@@ -110,6 +110,24 @@ public class ControlTest {
         assertSame(dominioFinal, n1.ultimoDominio);
         assertSame(dominioFinal, n2.ultimoDominio);
     }
+
+    @Test
+    public void suscribirFuenteYNotificable() {
+        Control controlDinamico = new Control();
+
+        controlDinamico.suscribirFuente(f1);
+        controlDinamico.suscribirNotificable(n1);
+
+        DominioDTO enCurso = crearDominio(false);
+        controlDinamico.alCambiarEstado(enCurso);
+        assertEquals(1, n1.vecesNotificado);
+        assertEquals(0, f1.vecesDetenida);
+
+        DominioDTO terminada = crearDominio(true);
+        controlDinamico.alCambiarEstado(terminada);
+        assertEquals(2, n1.vecesNotificado);
+        assertEquals(1, f1.vecesDetenida);
+    }
     
     private static DominioDTO crearDominio(boolean terminada) {
         DominioDTO dominio = new DominioDTO();

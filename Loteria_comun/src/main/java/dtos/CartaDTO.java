@@ -14,18 +14,28 @@ import java.util.List;
 public class CartaDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    
+
+    private Long id;
     private Integer numeroTablero;
     private String imgTablero;
     private List<CasillaDTO> casillas;
-    
+
     public CartaDTO(){}
 
     public CartaDTO(Integer numeroTablero, String imgTablero, List<CasillaDTO> casillas) {
+        this(null, numeroTablero, imgTablero, casillas);
+    }
+
+    public CartaDTO(Long id, Integer numeroTablero, String imgTablero, List<CasillaDTO> casillas) {
+        this.id = id;
         this.numeroTablero = numeroTablero;
         this.imgTablero = imgTablero;
         this.casillas = casillas;
     }
+
+    public Long getId() { return id; }
+
+    public void setId(Long id) { this.id = id; }
 
     public Integer getNumeroTablero() { return numeroTablero; }
 
@@ -36,4 +46,6 @@ public class CartaDTO implements Serializable {
     public void setImgTablero(String imgTablero) { this.imgTablero = imgTablero; }
 
     public List<CasillaDTO> getCasillas() { return casillas; }
+
+    public void setCasillas(List<CasillaDTO> casillas) { this.casillas = casillas; }
 }

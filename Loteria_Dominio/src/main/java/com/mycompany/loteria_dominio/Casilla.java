@@ -29,10 +29,10 @@ class Casilla {
     }
 
     /**
-     * Marca la casilla. Devuelve false si ya estaba marcada.
+     * Marca la casilla si corresponde a la tarjeta dada y aún no estaba marcada.
      */
-    public boolean marcar() {
-        if (marcada) {
+    public boolean marcar(Tarjeta tarjeta) {
+        if (marcada || !validarCasilla(tarjeta)) {
             return false;
         }
         marcada = true;
