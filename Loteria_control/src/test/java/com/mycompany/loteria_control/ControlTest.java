@@ -128,6 +128,28 @@ public class ControlTest {
         assertEquals(2, n1.vecesNotificado);
         assertEquals(1, f1.vecesDetenida);
     }
+
+    @Test
+    public void suscripcionDinamicaDuranteNotificacionNoLanzaConcurrentModification() {
+        Control controlDinamico = new Control();
+        NotificableFalso nuevoNotificable = new NotificableFalso();
+        FuenteFalsa nuevaFuente = new FuenteFalsa();
+
+        IFuenteNotificable registrador = dominio -> {
+            controlDinamico.suscribirFuente(nuevaFuente);
+            controlDinamico.suscribirNotificable(nuevoNotificable);
+        };
+        controlDinamico.suscribirNotificable(registrador);
+        controlDinamico.suscribirNotificable(n1);
+
+        assertDoesNotThrow(() -> controlDinamico.alCambiarEstado(crearDominio(false)));
+        assertEquals(1, n1.vecesNotificado);
+        assertEquals(0, nuevoNotificable.vecesNotificado);
+
+        controlDinamico.alCambiarEstado(crearDominio(false));
+        assertEquals(2, n1.vecesNotificado);
+        assertEquals(1, nuevoNotificable.vecesNotificado);
+    }
     
     private static DominioDTO crearDominio(boolean terminada) {
         DominioDTO dominio = new DominioDTO();

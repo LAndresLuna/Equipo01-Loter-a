@@ -63,7 +63,7 @@ public class Control implements IObserverDominio{
         }
     }
     
-    private boolean evaluarBlackboard(){
+    public boolean evaluarBlackboard(){
         return dominioActual != null && dominioActual.isPartidaTerminada();
     }
     

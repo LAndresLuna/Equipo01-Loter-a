@@ -41,5 +41,25 @@ class FachadaPartida implements IDominio {
     public synchronized void suscribir(IObserverDominio s){
         partida.suscribir(s);
     }
+
+    @Override
+    public synchronized void solicitarUnirse(JugadorDTO jugador) {
+        partida.solicitarUnirse(jugador);
+    }
+
+    @Override
+    public synchronized void aprobarIngreso(Long idJugador) {
+        partida.aprobarIngreso(idJugador);
+    }
+
+    @Override
+    public synchronized void rechazarIngreso(Long idJugador) {
+        partida.rechazarIngreso(idJugador);
+    }
+
+    @Override
+    public synchronized void iniciarPartida() {
+        partida.iniciarPartida();
+    }
     
 }

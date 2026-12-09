@@ -15,9 +15,14 @@ class Jugador {
     private final DetalleJugador detalle;
 
     public Jugador(long id, String nombre, String imagen, Carta carta) {
+        this(id, nombre, imagen, carta, true);
+    }
+
+    public Jugador(long id, String nombre, String imagen, Carta carta, boolean activo) {
         this.id = id;
         this.nombre = nombre;
         this.imagen = imagen;
+        this.activo = activo;
         this.detalle = new DetalleJugador(carta);
     }
 
@@ -45,6 +50,10 @@ class Jugador {
 
     public void setActivo(boolean activo) {
         this.activo = activo;
+    }
+
+    public void activarJugador() {
+        this.activo = true;
     }
 
     public long getId() {

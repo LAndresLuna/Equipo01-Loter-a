@@ -18,4 +18,13 @@ public interface IDominio {
     public void reclamarAccion(NombreAccion accion, JugadorDTO jugador);
     
     public void suscribir(IObserverDominio s);
+
+    public void solicitarUnirse(JugadorDTO jugador);
+
+    public void aprobarIngreso(Long idJugador);
+
+    public void rechazarIngreso(Long idJugador);
+
+    public default void iniciarPartida() {
+    }
 }

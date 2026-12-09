@@ -80,7 +80,14 @@ public class MapperDominio {
         }
 
         JugadorDTO ganadorDTO = aJugadorDTO(p.getGanador());
-        return new PartidaDTO(accionesDTO, jugadoresDTO, ganadorDTO);
+        List<JugadorDTO> solicitudesDTO = new ArrayList<>();
+        if (p.getSolicitudesPendientes() != null) {
+            for (Jugador j : p.getSolicitudesPendientes()) {
+                solicitudesDTO.add(aJugadorDTO(j));
+            }
+        }
+        JugadorDTO anfitrionDTO = aJugadorDTO(p.getAnfitrion());
+        return new PartidaDTO(accionesDTO, jugadoresDTO, ganadorDTO, solicitudesDTO, anfitrionDTO);
     }
 
     public static DominioDTO aDominioDTO(Partida p, Tarjeta tarjetaActual, String error, boolean terminada) {
