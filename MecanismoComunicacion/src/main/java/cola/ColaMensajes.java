@@ -14,49 +14,53 @@ import java.util.concurrent.LinkedBlockingQueue;
  * @author maria
  */
 public class ColaMensajes {
-    
-    private BlockingQueue<byte[]> cola;
-    private Thread hiloEnvio;
-    private List<IObserverCola> suscriptores;
-    
-    public ColaMensajes(){
+
+    private final BlockingQueue<PaqueteRed> cola;
+    private final Thread hiloEnvio;
+    private final List<IObserverCola> suscriptores;
+
+    public ColaMensajes() {
         cola = new LinkedBlockingQueue<>();
-        suscriptores = new CopyOnWriteArrayList<>(); 
+        suscriptores = new CopyOnWriteArrayList<>();
         hiloEnvio = new Thread(this::despachar, "hilo-envio-cola");
         hiloEnvio.setDaemon(true);
         hiloEnvio.start();
     }
-    
-    public void suscribir(IObserverCola s){
-        suscriptores.add(s);
+
+    public void suscribir(IObserverCola s) {
+        if (s != null) {
+            suscriptores.add(s);
+        }
     }
-    
-    private void notificar(byte[] mensaje) {
+
+    public void notificar(PaqueteRed paquete) {
         for (IObserverCola s : suscriptores) {
             try {
-                s.update(mensaje);
+                s.update(paquete);
             } catch (RuntimeException e) {
                 e.printStackTrace();
             }
         }
     }
-    
-    public void agregar(byte[] mensaje){
-        cola.add(mensaje);
+
+    public void agregar(PaqueteRed paquete) {
+        if (paquete != null) {
+            cola.add(paquete);
+        }
     }
-    
-    private void despachar(){
-        try{
-            while(!Thread.currentThread().isInterrupted()){
-                byte[] mensaje = cola.take();
-                notificar(mensaje);
+
+    private void despachar() {
+        try {
+            while (!Thread.currentThread().isInterrupted()) {
+                PaqueteRed paquete = cola.take();
+                notificar(paquete);
             }
-        } catch(InterruptedException e){
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }
-    
-    public void cerrar(){
+
+    public void cerrar() {
         hiloEnvio.interrupt();
     }
 }

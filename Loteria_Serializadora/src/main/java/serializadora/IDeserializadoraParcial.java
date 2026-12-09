@@ -4,13 +4,16 @@
  */
 package serializadora;
 
-import dtos.JugadorDTO;
+import com.mycompany.loteria_comun.enums.TipoMensaje;
 
 /**
+ * Contrato de deserialización parcial para inspección ligera de encabezados en enrutamiento.
  *
  * @author maria
  */
 public interface IDeserializadoraParcial {
-    
-    public JugadorDTO extraerJugador(byte[] mensaje);
+
+    Long extraerJugador(byte[] mensaje);
+
+    TipoMensaje extraerTipo(byte[] mensaje);
 }

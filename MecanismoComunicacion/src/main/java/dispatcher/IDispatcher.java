@@ -9,6 +9,11 @@ package dispatcher;
  * @author maria
  */
 public interface IDispatcher {
-    
-    public void enviar(byte[] info);
+
+    void enviar(byte[] info, String ip, int puerto);
+
+    /**
+     * Sobrecarga compatible con clientes de destino único configurados vía {@code DispatcherFactory.crear(host, puerto)}.
+     */
+    void enviar(byte[] info);
 }

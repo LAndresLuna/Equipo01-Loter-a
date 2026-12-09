@@ -5,33 +5,42 @@
 package dispatcher;
 
 import cola.ColaMensajes;
+import cola.PaqueteRed;
 
 /**
+ * Despachador asíncrono de paquetes hacia la red mediante {@link ColaMensajes}.
  *
  * @author maria
  */
 class Dispatcher implements IDispatcher {
-    
-    /*
-    debería eliminarlo ? ... por lo mismo que abre-manda-cierra tal vez no tiene mucho sentido hacerlo atributo.
-    */
-    private ClienteTCP cliente; 
-    private ColaMensajes cola;
-    
-    /*
-    host -> el destino de la info (la compu)
-    puerto -> el destino de la info en dicha compu (la aplicación)
-    */
-    public Dispatcher(String host, int puerto){
-        cola = new ColaMensajes();
-        cliente = new ClienteTCP(host, puerto);
-        cola.suscribir(cliente);
+
+    private final ColaMensajes cola;
+    private final String hostPorDefecto;
+    private final int puertoPorDefecto;
+
+    public Dispatcher(ColaMensajes cola) {
+        this.cola = cola;
+        this.hostPorDefecto = null;
+        this.puertoPorDefecto = -1;
     }
-    
-    // en el diagrama están el ip y el puerto pero el cliente ya tiene esa info 
-    // así q como q está demás
+
+    public Dispatcher(String host, int puerto) {
+        this.cola = new ColaMensajes();
+        this.cola.suscribir(new ClienteTCP());
+        this.hostPorDefecto = host;
+        this.puertoPorDefecto = puerto;
+    }
+
     @Override
-    public void enviar(byte[] info){
-        cola.agregar(info);
+    public void enviar(byte[] info, String ip, int puerto) {
+        cola.agregar(new PaqueteRed(info, ip, puerto));
+    }
+
+    @Override
+    public void enviar(byte[] info) {
+        if (hostPorDefecto == null || hostPorDefecto.isBlank() || puertoPorDefecto <= 0) {
+            throw new IllegalStateException("Este Dispatcher requiere especificar ip y puerto destino.");
+        }
+        enviar(info, hostPorDefecto, puertoPorDefecto);
     }
 }

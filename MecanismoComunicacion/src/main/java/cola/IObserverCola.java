@@ -9,6 +9,6 @@ package cola;
  * @author maria
  */
 public interface IObserverCola {
-    
-    public void update(byte[] mensaje);
+
+    void update(PaqueteRed paquete);
 }
